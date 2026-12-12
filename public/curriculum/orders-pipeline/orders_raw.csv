@@ -1,0 +1,13 @@
+order_id,customer_id,order_date,amount_egp,status,channel
+ORD-1001,CUST-01,2026-11-01,150.50,paid,web
+ORD-1002,CUST-02,2026-11-01,320.00,paid,app
+ORD-1003,CUST-01,2026-11-02,89.99,paid,web
+ORD-1004,CUST-03,2026-11-02,240.00,refunded,web
+ORD-1005,CUST-02,2026-11-03,410.25,paid,app
+ORD-1001,CUST-01,2026-11-01,150.50,paid,web
+ORD-1006,,2026-11-04,95.00,paid,web
+ORD-1007,CUST-04,2026-11-04,not_a_number,paid,app
+ORD-1008,CUST-05,2026-13-40,120.00,paid,web
+ORD-1009,CUST-03,2026-11-05,-45.00,paid,app
+ORD-1010,CUST-04,2026-11-05,530.75,paid,web
+ORD-1011,CUST-05,2026-11-06,199.51,paid,app
