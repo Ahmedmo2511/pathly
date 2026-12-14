@@ -1,15 +1,32 @@
 import { ListChecks } from "lucide-react";
-import { locale, workspace } from "@/modules/identity/session";
-import { dayInZone, loadTasks } from "@/modules/planner/plan";
-import { TaskBoard } from "@/modules/planner/task-board";
+import { locale, optionalWorkspace } from "@/modules/identity/session";
+import { dayInZone, taskFields, type Task } from "@/modules/planner/plan";
+import { Planner } from "@/modules/planner/planner";
 import { words } from "@/shared/locale";
 
 export default async function TasksPage() {
-  const { db, profile } = await workspace(),
+  const { db, profile } = await optionalWorkspace(),
     lang = await locale();
   const t = (ar: string, en: string) => words(lang, ar, en);
-  const today = dayInZone(profile.timezone);
-  const tasks = await loadTasks(db, profile.id, today);
+  const today = dayInZone(profile?.timezone ?? "UTC");
+  const tasks: Task[] = [];
+  if (db && profile) {
+    const size = 500;
+    for (;;) {
+      const result = await db
+        .from("tasks")
+        .select(taskFields)
+        .eq("user_id", profile.id)
+        .is("archived_at", null)
+        .order("due_date", { ascending: false })
+        .order("sort_order")
+        .order("id")
+        .range(tasks.length, tasks.length + size - 1);
+      if (result.error) throw result.error;
+      tasks.push(...(result.data as Task[]));
+      if (result.data.length < size) break;
+    }
+  }
 
   return (
     <>
@@ -24,7 +41,7 @@ export default async function TasksPage() {
           "Organize today and upcoming tasks with priorities and time estimates.",
         )}
       </p>
-      <TaskBoard tasks={tasks} today={today} lang={lang} />
+      <Planner tasks={tasks} today={today} lang={lang} />
     </>
   );
 }

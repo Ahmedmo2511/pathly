@@ -2,11 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
-import {
-  type Theme,
-  THEME_COOKIE,
-  THEME_STORAGE_KEY,
-} from "./theme";
+import { type Theme, THEME_COOKIE, THEME_STORAGE_KEY } from "./theme";
 import { type Locale, words } from "./locale";
 
 const THEME_EVENT = "pathly-theme-change";
@@ -20,11 +16,11 @@ function subscribeTheme(callback: () => void) {
     callback();
   }
   window.addEventListener("storage", sync);
-  window.addEventListener(THEME_EVENT, callback);
+  window.addEventListener(THEME_EVENT, sync);
   media.addEventListener("change", sync);
   return () => {
     window.removeEventListener("storage", sync);
-    window.removeEventListener(THEME_EVENT, callback);
+    window.removeEventListener(THEME_EVENT, sync);
     media.removeEventListener("change", sync);
   };
 }
@@ -32,15 +28,20 @@ function subscribeTheme(callback: () => void) {
 function readThemeSnapshot(): Theme {
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "system")
+      return window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
     if (saved === "dark" || saved === "light") return saved;
   } catch {
     /* ignore storage access errors */
   }
-  const cookie = document.cookie.split("; ").find(item => item.startsWith(THEME_COOKIE + "="))?.split("=")[1];
+  const cookie = document.cookie
+    .split("; ")
+    .find((item) => item.startsWith(THEME_COOKIE + "="))
+    ?.split("=")[1];
   if (cookie === "dark" || cookie === "light") return cookie;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return "light";
 }
 
 export function ThemeToggle({
@@ -90,6 +91,22 @@ export function ThemeToggle({
     >
       {isDark ? <Sun size={17} /> : <Moon size={17} />}
       <span>{isDark ? t("فاتح", "Light") : t("داكن", "Dark")}</span>
+    </button>
+  );
+}
+
+export function SystemTheme({ lang }: { lang: Locale }) {
+  return (
+    <button
+      type="button"
+      className="secondary"
+      onClick={() => {
+        localStorage.setItem(THEME_STORAGE_KEY, "system");
+        document.cookie = THEME_COOKIE + "=; path=/; max-age=0";
+        window.dispatchEvent(new Event(THEME_EVENT));
+      }}
+    >
+      {words(lang, "اتباع إعداد الجهاز", "Use system theme")}
     </button>
   );
 }

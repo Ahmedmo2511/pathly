@@ -3,14 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  Check,
-  Copy,
-  KeyRound,
-  Lock,
-  Plus,
-  Users,
-} from "lucide-react";
+import { Check, Copy, KeyRound, Lock, Plus, Users } from "lucide-react";
 import { ApiError, mutate } from "@/shared/mutate";
 import { type Locale, words } from "@/shared/locale";
 import {
@@ -41,6 +34,8 @@ export function RoomsHome({
   const router = useRouter();
   const t = (ar: string, en: string) => words(lang, ar, en);
 
+  const [search, find] = useState("");
+  const [onlyActive, filterActive] = useState(false);
   const [rooms, setRooms] = useState<RoomCard[]>(initialRooms);
   const [panel, setPanel] = useState<"none" | "create" | "join">(
     initialInvite ? "join" : "none",
@@ -106,7 +101,9 @@ export function RoomsHome({
           <Lock size={16} />
           {t("غرف دراسة خاصة", "Private study rooms")}
         </div>
-        <h1>{t("ادرس مع أصدقائك في غرف خاصة", "Study together in private rooms")}</h1>
+        <h1>
+          {t("ادرس مع أصدقائك في غرف خاصة", "Study together in private rooms")}
+        </h1>
         <p className="intro">
           {t(
             "غرف الدراسة متاحة بدعوة فقط للمتعلّمين المسجّلين (حتى 50 عضواً). يمكنك متابعة استكشاف المسارات واستخدام المؤقّت المحلي كزائر في أي وقت.",
@@ -206,7 +203,13 @@ export function RoomsHome({
       router.refresh();
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        setJoinErr(err.serverMessage || t("تحدّثت القواعد أو امتلأت الغرفة.", "Room state changed; review updated details."));
+        setJoinErr(
+          err.serverMessage ||
+            t(
+              "تحدّثت القواعد أو امتلأت الغرفة.",
+              "Room state changed; review updated details.",
+            ),
+        );
         await runPreview(inviteInput);
       } else {
         setJoinErr(
@@ -291,7 +294,11 @@ export function RoomsHome({
                 "Share this private invite link or code with people you want to invite.",
               )}
             </p>
-            <code className="invite-code" dir="ltr" data-testid="created-invite-code">
+            <code
+              className="invite-code"
+              dir="ltr"
+              data-testid="created-invite-code"
+            >
               {createdInfo.inviteToken}
             </code>
           </div>
@@ -328,7 +335,9 @@ export function RoomsHome({
               />
             </label>
             <label>
-              <span>{t("وصف قصير (اختياري)", "Short description (optional)")}</span>
+              <span>
+                {t("وصف قصير (اختياري)", "Short description (optional)")}
+              </span>
               <input
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -340,7 +349,9 @@ export function RoomsHome({
               />
             </label>
             <label>
-              <span>{t("قواعد الغرفة (اختياري)", "Room rules (optional)")}</span>
+              <span>
+                {t("قواعد الغرفة (اختياري)", "Room rules (optional)")}
+              </span>
               <textarea
                 rows={3}
                 value={rulesText}
@@ -443,8 +454,8 @@ export function RoomsHome({
                   <h3 dir="auto">{preview.name}</h3>
                   <p className="personal-hint">
                     {preview.activeMemberCount} / {preview.capacity}{" "}
-                    {t("عضو", "members")} · {t("نسخة القواعد", "Rules version")} v
-                    {preview.rulesVersion}
+                    {t("عضو", "members")} · {t("نسخة القواعد", "Rules version")}{" "}
+                    v{preview.rulesVersion}
                   </p>
                 </div>
               </div>
@@ -453,7 +464,10 @@ export function RoomsHome({
                 <strong>{t("قواعد الغرفة", "Room rules")}</strong>
                 <p dir="auto">
                   {preview.rulesText ||
-                    t("لا توجد قواعد إضافية محددة.", "No custom rules specified.")}
+                    t(
+                      "لا توجد قواعد إضافية محددة.",
+                      "No custom rules specified.",
+                    )}
                 </p>
               </div>
               {preview.rulesText && (
@@ -515,60 +529,96 @@ export function RoomsHome({
             </div>
           </div>
         ) : (
-          <div className="rooms-grid">
-            {rooms.map((room) => (
-              <article
-                key={room.id}
-                className={`panel room-card accent-${room.accentColor}`}
-              >
-                <div className="room-card-head">
-                  <span className={`room-monogram accent-${room.accentColor}`}>
-                    {formatInitials(room.name)}
-                  </span>
-                  <div className="room-card-meta">
-                    <h3 dir="auto">{room.name}</h3>
-                    <span className="badge">
-                      <Lock size={12} />
-                      {room.myRole}
-                    </span>
-                  </div>
-                </div>
-
-                {room.description && (
-                  <p className="room-card-desc" dir="auto">
-                    {room.description}
-                  </p>
+          <>
+            <div className="planner-tools">
+              <input
+                className="field"
+                type="search"
+                value={search}
+                aria-label={t("بحث في الغرف", "Search rooms")}
+                placeholder={t(
+                  "ابحث باسم الغرفة أو الوصف",
+                  "Search by room name or description",
                 )}
-
-                <div className="room-card-stats">
-                  <span>
-                    {room.memberCount} / {room.capacity}{" "}
-                    {t("أعضاء", "members")}
-                  </span>
-                  <span className="studying-pill">
-                    {room.studyingCount} {t("يدرسون الآن", "studying")}
-                  </span>
-                </div>
-
-                <div className="room-card-footer">
-                  <div className="room-avatar-stack">
-                    {room.memberPreviews.map((m) => (
+                onChange={(e) => find(e.target.value)}
+              />
+              <button
+                className={onlyActive ? "primary" : "secondary"}
+                aria-pressed={onlyActive}
+                onClick={() => filterActive(!onlyActive)}
+              >
+                {t("نشطة الآن", "Focusing now")}
+              </button>
+            </div>
+            <div className="rooms-grid">
+              {rooms
+                .filter(
+                  (r) =>
+                    (!onlyActive || r.studyingCount > 0) &&
+                    (r.name + " " + r.description)
+                      .toLowerCase()
+                      .includes(search.toLowerCase()),
+                )
+                .map((room) => (
+                  <article
+                    key={room.id}
+                    className={`panel room-card accent-${room.accentColor}`}
+                  >
+                    <div className="room-art" aria-hidden="true" />
+                    <div className="room-card-head">
                       <span
-                        key={m.userId}
-                        className="room-mini-avatar"
-                        title={m.displayName}
+                        className={`room-monogram accent-${room.accentColor}`}
                       >
-                        {formatInitials(m.displayName)}
+                        {formatInitials(room.name)}
                       </span>
-                    ))}
-                  </div>
-                  <Link className="primary" href={`/rooms/${room.id}`}>
-                    {t("دخول الغرفة", "Open room")}
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+                      <div className="room-card-meta">
+                        <h3 dir="auto">{room.name}</h3>
+                        <span className="badge">
+                          <Lock size={12} />
+                          {room.myRole}
+                        </span>
+                      </div>
+                    </div>
+
+                    {room.description && (
+                      <p className="room-card-desc" dir="auto">
+                        {room.description}
+                      </p>
+                    )}
+
+                    <div className="room-card-stats">
+                      <span>
+                        {room.memberCount} / {room.capacity}{" "}
+                        {t("أعضاء", "members")}
+                      </span>
+                      <span className="studying-pill">
+                        {room.studyingCount} {t("يدرسون الآن", "studying")}
+                      </span>
+                    </div>
+
+                    <div className="room-card-footer">
+                      <div className="room-avatar-stack">
+                        {room.memberPreviews.map((m) => (
+                          <span
+                            key={m.userId}
+                            className="room-mini-avatar"
+                            title={m.displayName}
+                          >
+                            {formatInitials(m.displayName)}
+                          </span>
+                        ))}
+                      </div>
+                      <Link className="primary" href={`/rooms/${room.id}`}>
+                        {t("دخول الغرفة", "Open room")}
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              <p className="empty no-matches">
+                {t("لا توجد غرف مطابقة.", "No rooms match these filters.")}
+              </p>
+            </div>
+          </>
         )}
       </section>
     </div>

@@ -8,7 +8,9 @@ function runSql(sql: string) {
     [
       "exec",
       "-i",
-      "supabase_db_pathly",
+      process.env.FOCUZZZ_TEST_CONTAINER === "supabase_db_focuzzzqa"
+        ? "supabase_db_focuzzzqa"
+        : "supabase_db_pathly",
       "psql",
       "-U",
       "postgres",
@@ -28,6 +30,10 @@ async function signUp(page: Page, displayName: string) {
   await page.getByLabel("Display name").fill(displayName);
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  if (await page.locator('input[name="confirm"]').count()) {
+    await page.getByLabel("Confirm password").fill(password);
+    await page.locator('input[name="terms"]').check();
+  }
   await page
     .locator("form")
     .getByRole("button", { name: "Create account", exact: true })
@@ -98,9 +104,9 @@ test("curator/admin edits, previews, validates, and publishes an isolated track 
     // 1. Ordinary learner cannot access Studio UI or API
     const learnerPage = await learnerContext.newPage();
     await signUp(learnerPage, "Ordinary Learner");
-    await expect(
-      learnerPage.getByRole("link", { name: "Studio" }),
-    ).toHaveCount(0);
+    await expect(learnerPage.getByRole("link", { name: "Studio" })).toHaveCount(
+      0,
+    );
     await learnerPage.goto("/studio");
     await expect(
       learnerPage.getByRole("heading", { name: "Editorial access required" }),
@@ -125,7 +131,9 @@ test("curator/admin edits, previews, validates, and publishes an isolated track 
     const trackCard = page.locator("section.studio-track", {
       has: page.getByRole("heading", { name: "Isolated E2E Track" }),
     });
-    await trackCard.getByRole("button", { name: /Create draft from v1/ }).click();
+    await trackCard
+      .getByRole("button", { name: /Create draft from v1/ })
+      .click();
     await expect(page).toHaveURL(/\/studio\/releases\//);
 
     // 3. Edit EN title, AR exercise, and primary resource, then Save & Preview
@@ -172,7 +180,9 @@ test("curator/admin edits, previews, validates, and publishes an isolated track 
     await page.getByRole("button", { name: "Submit for review" }).click();
     await expect(page.getByText("Draft submitted for review.")).toBeVisible();
     await page.getByRole("button", { name: "Publish release" }).click();
-    await expect(page.getByText("Release published to learners.")).toBeVisible();
+    await expect(
+      page.getByText("Release published to learners."),
+    ).toBeVisible();
 
     // 6. Guest context NOW sees all 3 published changes together
     await guestPage.reload();
@@ -188,9 +198,7 @@ test("curator/admin edits, previews, validates, and publishes an isolated track 
       await guestPage.request.get(`/api/v1/tracks/${trackId}/map`)
     ).json();
     expect(afterMap.data.version).toBe(2);
-    expect(afterMap.data.topics[0].resources[0].youtube_id).toBe(
-      "JCjGtiKCYO4",
-    );
+    expect(afterMap.data.topics[0].resources[0].youtube_id).toBe("JCjGtiKCYO4");
   } finally {
     await guestContext.close();
     await learnerContext.close();

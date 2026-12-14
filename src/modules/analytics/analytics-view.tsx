@@ -1,5 +1,6 @@
 "use client";
 
+import { Bars } from "./visuals";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -93,20 +94,27 @@ export function AnalyticsView({
     deltaMins === 0
       ? t("مطابق للفترة السابقة", "Same as previous period")
       : deltaMins > 0
-        ? t(`+${deltaMins} د مقارنةً بالفترة السابقة`, `+${deltaMins}m vs previous period`)
-        : t(`${deltaMins} د مقارنةً بالفترة السابقة`, `${deltaMins}m vs previous period`);
+        ? t(
+            `+${deltaMins} د مقارنةً بالفترة السابقة`,
+            `+${deltaMins}m vs previous period`,
+          )
+        : t(
+            `${deltaMins} د مقارنةً بالفترة السابقة`,
+            `${deltaMins}m vs previous period`,
+          );
 
   return (
     <div className="analytics-shell">
       <div className="eyeline">
         <BarChart3 size={16} />
-        {t("المنطقة الزمنية:", "Time zone:")} <span dir="ltr">{analytics.timezone}</span>
+        {t("المنطقة الزمنية:", "Time zone:")}{" "}
+        <span dir="ltr">{analytics.timezone}</span>
       </div>
       <h1>{t("التحليلات والأهداف", "Analytics & goals")}</h1>
       <p className="intro">
         {t(
           "متابعة دقيقة لسجل جلسات التركيز، السلسلة اليومية، إنجاز خطة اليوم وتقدّم المهارات.",
-          "Accurate interval-ledger totals, effective-dated daily streak goals, plan completion, and official skill progress.",
+          "See when you focus, how often you meet your goals, and which skills you’ve completed.",
         )}
       </p>
 
@@ -139,7 +147,7 @@ export function AnalyticsView({
           <span className="personal-hint">
             {t(
               "عدم إكمال هدف اليوم لا يكسر السلسلة قبل منتصف الليل.",
-              "Today still open does not break your streak before midnight.",
+              "You have until midnight to reach today’s goal.",
             )}
           </span>
         </article>
@@ -158,11 +166,11 @@ export function AnalyticsView({
             {analytics.todayPlan.scheduled > 0
               ? t(
                   `${analytics.todayPlan.completed} من ${analytics.todayPlan.scheduled} مهام اليوم · ${analytics.completedTasksLast30} مكتملة آخر 30 يوماً`,
-                  `${analytics.todayPlan.completed} of ${analytics.todayPlan.scheduled} scheduled today · ${analytics.completedTasksLast30} completed in last 30d`,
+                  `${analytics.todayPlan.completed} of ${analytics.todayPlan.scheduled} scheduled today · ${analytics.completedTasksLast30} completed in 30 days`,
                 )
               : t(
                   `أضف مهاماً لليوم لقياس نسبة الإنجاز · ${analytics.completedTasksLast30} مكتملة آخر 30 يوماً`,
-                  `Schedule tasks for today to track plan % · ${analytics.completedTasksLast30} completed in last 30d`,
+                  `Add a task to start tracking progress · ${analytics.completedTasksLast30} completed in 30 days`,
                 )}
           </span>
         </article>
@@ -231,35 +239,48 @@ export function AnalyticsView({
           </div>
         </div>
 
-        <ul className="week-days analytics-bars">
-          {activePeriod.days.map((d) => {
-            const mins = Math.floor(d.focusSeconds / 60);
-            const pct = Math.min(
-              100,
-              Math.round((d.focusSeconds / maxDaySeconds) * 100),
-            );
-            return (
-              <li key={d.date}>
-                <span className="week-date" dir="ltr">
-                  {d.date.slice(5)}
-                </span>
-                <span className="week-bar" aria-hidden="true">
-                  <span style={{ width: `${pct}%` }} />
-                </span>
-                <span className="week-min" dir="ltr">
-                  {mins} {t("د", "m")}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        {range === "week" ? (
+          <Bars
+            days={activePeriod.days}
+            goal={analytics.dailyGoalSeconds}
+            lang={lang}
+          />
+        ) : (
+          <ul className="week-days analytics-bars">
+            {activePeriod.days.map((d) => {
+              const mins = Math.floor(d.focusSeconds / 60);
+              const pct = Math.min(
+                100,
+                Math.round((d.focusSeconds / maxDaySeconds) * 100),
+              );
+              return (
+                <li key={d.date}>
+                  <span className="week-date" dir="ltr">
+                    {d.date.slice(5)}
+                  </span>
+                  <span className="week-bar" aria-hidden="true">
+                    <span style={{ width: `${pct}%` }} />
+                  </span>
+                  <span className="week-min" dir="ltr">
+                    {mins} {t("د", "m")}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
       <div className="analytics-two-col">
         {/* Accessible 91-day Heatmap with list fallback */}
         <section className="panel">
           <div className="panel-title">
-            <h2>{t("خريطة النشاط (آخر 91 يوماً)", "Activity heatmap (last 91 days)")}</h2>
+            <h2>
+              {t(
+                "خريطة النشاط (آخر 91 يوماً)",
+                "Activity heatmap (last 91 days)",
+              )}
+            </h2>
             <div className="segmented">
               <button
                 type="button"
@@ -285,7 +306,10 @@ export function AnalyticsView({
               <div
                 className="heatmap-grid"
                 role="list"
-                aria-label={t("خريطة نشاط آخر 91 يوماً", "91-day activity heatmap")}
+                aria-label={t(
+                  "خريطة نشاط آخر 91 يوماً",
+                  "91-day activity heatmap",
+                )}
               >
                 {analytics.heatmap.map((cell) => {
                   const mins = Math.floor(cell.focusSeconds / 60);
@@ -304,7 +328,11 @@ export function AnalyticsView({
               <div className="heatmap-legend">
                 <span>{t("أقل", "Less")}</span>
                 {[0, 1, 2, 3, 4].map((lv) => (
-                  <span key={lv} className={`heatmap-cell level-${lv}`} aria-hidden="true" />
+                  <span
+                    key={lv}
+                    className={`heatmap-cell level-${lv}`}
+                    aria-hidden="true"
+                  />
                 ))}
                 <span>{t("أكثر", "More")}</span>
               </div>
@@ -314,7 +342,6 @@ export function AnalyticsView({
               {[...analytics.heatmap]
                 .reverse()
                 .filter((c) => c.focusSeconds > 0)
-                .slice(0, 30)
                 .map((c) => (
                   <li key={c.date} className="banned-row">
                     <span dir="ltr">{c.date}</span>
@@ -326,7 +353,10 @@ export function AnalyticsView({
                 ))}
               {analytics.heatmap.every((c) => c.focusSeconds === 0) && (
                 <li className="empty">
-                  {t("لا توجد جلسات مسجلة في آخر 91 يوماً.", "No focus sessions logged in the last 91 days.")}
+                  {t(
+                    "لا توجد جلسات مسجلة في آخر 91 يوماً.",
+                    "No focus sessions logged in the last 91 days.",
+                  )}
                 </li>
               )}
             </ul>
@@ -335,7 +365,11 @@ export function AnalyticsView({
 
         {/* Configurable Daily Goal + Tracks */}
         <div className="home-side">
-          <form className="panel studio-fields" onSubmit={handleSaveGoal}>
+          <form
+            id="goal"
+            className="panel studio-fields"
+            onSubmit={handleSaveGoal}
+          >
             <h2>
               <Target size={18} />
               {t("الهدف اليومي للسلسلة", "Daily streak goal")}
@@ -343,7 +377,7 @@ export function AnalyticsView({
             <p className="personal-hint">
               {t(
                 "تعديل الهدف يُطبَّق من اليوم فصاعداً للحفاظ على دقة السلسلة التاريخية.",
-                "Goal changes apply prospectively from today so historical streak thresholds stay accurate.",
+                "Changes start today. Your previous goals stay in your history.",
               )}
             </p>
             <div className="goal-presets">
@@ -359,7 +393,9 @@ export function AnalyticsView({
               ))}
             </div>
             <label>
-              <span>{t("دقائق يومياً (5 - 480)", "Minutes per day (5–480)")}</span>
+              <span>
+                {t("دقائق يومياً (5 - 480)", "Minutes per day (5–480)")}
+              </span>
               <input
                 type="number"
                 min={5}

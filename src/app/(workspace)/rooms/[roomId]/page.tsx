@@ -1,3 +1,4 @@
+import { loadPlan, dayInZone } from "@/modules/planner/plan";
 import Link from "next/link";
 import { locale, workspace } from "@/modules/identity/session";
 import {
@@ -58,8 +59,12 @@ export default async function RoomDetailPage({
     );
   }
 
+  const myTasks = await loadPlan(db, profile.id, dayInZone(profile.timezone));
   return (
     <RoomView
+      tasks={myTasks
+        .filter((x) => x.state === "open")
+        .map(({ id, title }) => ({ id, title }))}
       initialSnapshot={snapshot}
       initialLeaderboard={initialLeaderboard}
       initialResults={initialResults ?? []}

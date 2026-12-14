@@ -8,6 +8,10 @@ async function signUp(page: Page, displayName: string) {
   await page.getByLabel("Display name").fill(displayName);
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  if (await page.locator('input[name="confirm"]').count()) {
+    await page.getByLabel("Confirm password").fill(password);
+    await page.locator('input[name="terms"]').check();
+  }
   await page
     .locator("form")
     .getByRole("button", { name: "Create account", exact: true })
@@ -122,9 +126,12 @@ test("Alice and Bob collaborate in a private room with live polling status, chat
     // Alice stops the room focus session; Bob sees "Not studying" without refreshing
     await page.getByRole("button", { name: "Stop room focus" }).click();
     await expect(page.getByRole("timer")).toHaveCount(0);
-    await expect(bobPage.getByText("Studying", { exact: true })).toHaveCount(0, {
-      timeout: 8000,
-    });
+    await expect(bobPage.getByText("Studying", { exact: true })).toHaveCount(
+      0,
+      {
+        timeout: 8000,
+      },
+    );
 
     // Alice removes Bob from the room; Bob loses further room access immediately on poll/reload
     await page.getByRole("button", { name: "Remove Bob Member" }).click();

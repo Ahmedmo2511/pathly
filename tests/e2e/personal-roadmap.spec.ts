@@ -8,6 +8,10 @@ async function signUp(page: Page, displayName: string) {
   await page.getByLabel("Display name").fill(displayName);
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  if (await page.locator('input[name="confirm"]').count()) {
+    await page.getByLabel("Confirm password").fill(password);
+    await page.locator('input[name="terms"]').check();
+  }
   await page
     .locator("form")
     .getByRole("button", { name: "Create account", exact: true })
@@ -95,6 +99,10 @@ test("learner customizes roadmap, adds SQL joins step with resource and note, co
   }
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  if (await page.locator('input[name="confirm"]').count()) {
+    await page.getByLabel("Confirm password").fill(password);
+    await page.locator('input[name="terms"]').check();
+  }
   await page
     .locator("form")
     .getByRole("button", { name: "Sign in", exact: true })

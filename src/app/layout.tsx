@@ -9,15 +9,26 @@ import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-600.css";
 import "@fontsource/dm-sans/latin-700.css";
 import "./globals.css";
+import "./workspace.css";
+import "./product.css";
+import "./screens.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await locale();
   return {
     title: words(
       lang,
-      "Pathly | مسارات التعلّم",
-      "Pathly | Learning Workspace",
+      "Focuzzz | مسارات التعلّم",
+      "Focuzzz | Focus better. Achieve more.",
     ),
+    metadataBase: new URL(
+      process.env.PATHLY_APP_ORIGIN ||
+        (process.env.VERCEL_URL
+          ? "https://" + process.env.VERCEL_URL
+          : "http://127.0.0.1:3000"),
+    ),
+    icons: { apple: "/brand/app-icon.png" },
+    openGraph: { images: ["/brand/social-preview.png"] },
     description: words(
       lang,
       "مساحة لتخطيط يومك وتعلّم هندسة البيانات والتركيز.",
@@ -36,7 +47,7 @@ export default async function Layout({
     <html
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      data-theme={cookieTheme}
+      data-theme={cookieTheme ?? "light"}
       suppressHydrationWarning
     >
       <head>

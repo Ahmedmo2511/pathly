@@ -24,10 +24,9 @@ import {
 import { mutate } from "@/shared/mutate";
 import { type Locale, words } from "@/shared/locale";
 
-export type FocusPreset = "25" | "50" | "60" | "90" | "free";
+export type FocusPreset = `${number}` | "free";
 const PRESET_KEY = "pathly-focus-preset";
 const PRESET_EVENT = "pathly-preset-change";
-const VALID_PRESETS = new Set<string>(["25", "50", "60", "90", "free"]);
 
 const GUEST_TIMER_KEY = "pathly-guest-timer";
 const GUEST_TIMER_EVENT = "pathly-guest-timer-change";
@@ -44,7 +43,11 @@ function subscribePreset(callback: () => void) {
 function readPresetSnapshot(): FocusPreset {
   try {
     const saved = window.localStorage.getItem(PRESET_KEY);
-    if (saved && VALID_PRESETS.has(saved)) return saved as FocusPreset;
+    if (
+      saved === "free" ||
+      (saved && Number.isInteger(+saved) && +saved >= 5 && +saved <= 240)
+    )
+      return saved as FocusPreset;
   } catch {
     /* ignore storage errors */
   }
@@ -93,6 +96,12 @@ function writeGuestTimer(timer: GuestTimer | null) {
   }
 }
 
+function notifyTabs() {
+  try {
+    localStorage.setItem("focuzzz-session", String(Date.now()));
+  } catch {}
+}
+
 export type StartFocusTarget = {
   taskId?: string;
   skillId?: string;
@@ -111,6 +120,7 @@ type FocusContextValue = {
   setPreset: (value: FocusPreset) => void;
   busy: boolean;
   message: string;
+  startBreak: (minutes: number) => void;
   start: (target?: StartFocusTarget) => Promise<void>;
   act: (action: "pause" | "resume" | "stop") => Promise<void>;
   syncActive: () => Promise<FocusView | null>;
@@ -165,7 +175,10 @@ export function FocusProvider({
     guestRef.current = guestTimer;
   }, [session, guestTimer]);
 
-  const t = useCallback((ar: string, en: string) => words(lang, ar, en), [lang]);
+  const t = useCallback(
+    (ar: string, en: string) => words(lang, ar, en),
+    [lang],
+  );
 
   const setPreset = useCallback((value: FocusPreset) => {
     try {
@@ -197,6 +210,17 @@ export function FocusProvider({
         setSession(null);
         setReceivedAtMs(Date.now());
         if (!silent) {
+          if (
+            next.state === "completed" &&
+            next.targetSeconds &&
+            next.focusedSeconds >= next.targetSeconds
+          ) {
+            window.dispatchEvent(
+              new CustomEvent("focus-complete", {
+                detail: next.focusedSeconds,
+              }),
+            );
+          }
           setMessage(
             next.state === "completed"
               ? t(
@@ -225,14 +249,20 @@ export function FocusProvider({
       const response = await fetch("/api/v1/sessions/active", {
         cache: "no-store",
       });
-      if (!response.ok) return null;
+      if (!response.ok) throw new Error("sync");
       const json = (await response.json()) as { data: FocusView | null };
       applyView(json.data);
       return json.data;
     } catch {
+      setMessage(
+        t(
+          "تعذرت المزامنة. تحقق من اتصالك.",
+          "Couldn’t sync the timer. Check your connection.",
+        ),
+      );
       return null;
     }
-  }, [authenticated, applyView]);
+  }, [authenticated, applyView, t]);
 
   useEffect(() => {
     if (!authenticated) return;
@@ -241,8 +271,17 @@ export function FocusProvider({
         void syncActive();
       }
     };
+    const onChange = (event: StorageEvent) => {
+      if (event.key === "focuzzz-session") void syncActive();
+    };
+    window.addEventListener("storage", onChange);
+    window.addEventListener("online", onVisible);
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("storage", onChange);
+      window.removeEventListener("online", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [authenticated, syncActive]);
 
   useEffect(() => {
@@ -257,7 +296,13 @@ export function FocusProvider({
         )) as FocusView;
         applyView(view);
       } catch {
-        /* next tick or visibility change will reconcile */
+        setMessage(
+          t(
+            "تعذر الاتصال. سنحاول مجدداً.",
+            "Connection lost. Retrying timer sync…",
+          ),
+        );
+        void syncActive();
       }
     };
 
@@ -269,24 +314,42 @@ export function FocusProvider({
     if (session.targetSeconds !== null) {
       const remMs =
         remainingSeconds(session, receivedAtMs, Date.now()) * 1000 + 250;
-      targetTimer = window.setTimeout(() => {
-        void sendHeartbeat();
-      }, Math.max(250, remMs));
+      targetTimer = window.setTimeout(
+        () => {
+          void sendHeartbeat();
+        },
+        Math.max(250, remMs),
+      );
     }
 
     return () => {
       window.clearInterval(intervalId);
       if (targetTimer !== undefined) window.clearTimeout(targetTimer);
     };
-  }, [authenticated, session, receivedAtMs, applyView]);
+  }, [authenticated, session, receivedAtMs, applyView, syncActive, t]);
 
   useEffect(() => {
-    if (!guestTimer || guestTimer.state !== "active" || guestTimer.deadlineMs === null) {
+    if (
+      !guestTimer ||
+      guestTimer.state !== "active" ||
+      guestTimer.deadlineMs === null
+    ) {
       return;
     }
     const remainingMs = Math.max(0, guestTimer.deadlineMs - Date.now());
     const id = window.setTimeout(() => {
+      if (readGuestTimerSnapshot()?.deadlineMs !== guestTimer.deadlineMs)
+        return;
       writeGuestTimer(null);
+      if (guestTimer.isBreak) {
+        setMessage(t("انتهت الاستراحة", "Break finished. Ready to focus?"));
+        return;
+      }
+      window.dispatchEvent(
+        new CustomEvent("focus-complete", {
+          detail: guestTimer.targetSeconds ?? 14400,
+        }),
+      );
       setMessage(
         t(
           "انتهت جلسة البومودورو.",
@@ -300,7 +363,7 @@ export function FocusProvider({
   const start = useCallback(
     async (target?: StartFocusTarget) => {
       if (busy) return;
-      if (guestRef.current) {
+      if (guestRef.current || sessionRef.current) {
         setMessage(
           t(
             "لديك جلسة تركيز مفتوحة بالفعل.",
@@ -349,8 +412,14 @@ export function FocusProvider({
               ...(target?.roomId ? { roomId: target.roomId } : {}),
             };
       try {
-        const view = (await mutate("sessions", "POST", payload, key)) as FocusView;
+        const view = (await mutate(
+          "sessions",
+          "POST",
+          payload,
+          key,
+        )) as FocusView;
         applyView(view, true);
+        notifyTabs();
       } catch (err) {
         if (err instanceof Error && err.message === "409") {
           await syncActive();
@@ -386,18 +455,11 @@ export function FocusProvider({
             writeGuestTimer(resumed);
           } else {
             writeGuestTimer(null);
-            setMessage(
-              t("انتهت جلسة البومودورو.", "Pomodoro finished."),
-            );
+            setMessage(t("انتهت جلسة البومودورو.", "Pomodoro finished."));
           }
         } else {
           writeGuestTimer(null);
-          setMessage(
-            t(
-              "تم إنهاء المؤقّت المحلي.",
-              "Local timer ended.",
-            ),
-          );
+          setMessage(t("تم إنهاء المؤقّت المحلي.", "Local timer ended."));
         }
         return;
       }
@@ -413,6 +475,7 @@ export function FocusProvider({
           { action, expectedRevision: current.revision },
         )) as FocusView;
         applyView(view);
+        notifyTabs();
       } catch (err) {
         if (err instanceof Error && err.message === "409") {
           await syncActive();
@@ -435,6 +498,18 @@ export function FocusProvider({
     [busy, applyView, syncActive, router, t],
   );
 
+  const startBreak = useCallback(
+    (minutes: number) => {
+      if (busy || sessionRef.current || guestRef.current) return;
+      setMessage("");
+      writeGuestTimer({
+        ...startGuestTimer("countdown", minutes * 60, null, Date.now()),
+        isBreak: true,
+      });
+    },
+    [busy],
+  );
+
   return (
     <FocusContext.Provider
       value={{
@@ -446,6 +521,7 @@ export function FocusProvider({
         setPreset,
         busy,
         message,
+        startBreak,
         start,
         act,
         syncActive,

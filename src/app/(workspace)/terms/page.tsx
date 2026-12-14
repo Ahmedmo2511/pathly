@@ -16,13 +16,15 @@ export default async function TermsPage() {
       <h1>{t("شروط الاستخدام", "Terms of use")}</h1>
       <p className="intro">
         {t(
-          "صُممت Pathly لمساعدة المتعلمين على التخطيط والاستمرارية في بيئة محترمة وواضحة.",
-          "Pathly is designed to help learners plan, focus, and build steady habits in a respectful, transparent environment.",
+          "صُممت Focuzzz لمساعدة المتعلمين على التخطيط والاستمرارية في بيئة محترمة وواضحة.",
+          "Focuzzz is designed to help learners plan, focus, and build steady habits in a respectful, transparent environment.",
         )}
       </p>
 
       <section>
-        <h2>{t("1. التقدّم الذاتي ليس شهادة معتمدة", "1. Self-reported progress")}</h2>
+        <h2>
+          {t("1. التقدّم الذاتي ليس شهادة معتمدة", "1. Self-reported progress")}
+        </h2>
         <p>
           {t(
             "يمثّل إكمال المهارات وساعات التركيز المسجّلة جهداً ذاتياً للتنظيم والمتابعة، ولا يُعدّ شهادة إتقان رسمية. احتفل بالاستمرارية وتذكّر أخذ فترات راحة.",
@@ -32,7 +34,12 @@ export default async function TermsPage() {
       </section>
 
       <section>
-        <h2>{t("2. قواعد غرف الدراسة والإبلاغ عن الإساءة", "2. Study rooms & abuse reporting")}</h2>
+        <h2>
+          {t(
+            "2. قواعد غرف الدراسة والإبلاغ عن الإساءة",
+            "2. Study rooms & abuse reporting",
+          )}
+        </h2>
         <p>
           {t(
             "غرف الدراسة مجتمعات خاصة بدعوة (بحد أقصى 50 عضواً). يجب الالتزام بقواعد الغرفة، ويملك المشرفون صلاحية حذف الرسائل أو كتم أو إزالة أو حظر الأعضاء المخالفين. يمكنك الإبلاغ عن أي رسالة مسيئة داخل الغرفة أو الإبلاغ عن أي رابط فيديو معطّل مباشرة من صفحة الدرس.",
@@ -42,7 +49,9 @@ export default async function TermsPage() {
       </section>
 
       <section>
-        <h2>{t("3. الخصوصية وحقوق الحساب", "3. Privacy & account controls")}</h2>
+        <h2>
+          {t("3. الخصوصية وحقوق الحساب", "3. Privacy & account controls")}
+        </h2>
         <p>
           {t(
             "لا يُسمح بمحاولة التلاعب بالمؤقّت أو الوصول لبيانات مستخدمين آخرين أو التحايل على الدعوات. راجع سياسة الخصوصية لمزيد من التفاصيل.",

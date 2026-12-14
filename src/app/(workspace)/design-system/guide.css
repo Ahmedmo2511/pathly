@@ -1,0 +1,13 @@
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 8px;
+}
+.swatches i {
+  display: block;
+  height: 64px;
+  border-radius: 12px;
+}
+.guide .brand {
+  justify-self: start;
+}

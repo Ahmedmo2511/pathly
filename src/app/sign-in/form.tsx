@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import {
   ArrowLeft,
@@ -37,7 +38,9 @@ export function AuthForm({
       <p className="intro">
         {t(
           "خطّط ليومك وتابع تقدّمك في مسار هندسة البيانات.",
-          "Plan your day and pick up where you left off in Data Engineering.",
+          mode === "signin"
+            ? "Ready for another productive day?"
+            : "Save your progress and study with friends.",
         )}
       </p>
       <div className="tabs" aria-label={t("نوع الحساب", "Account access")}>
@@ -76,15 +79,37 @@ function Credentials({
   nextPath: string;
 }) {
   const [message, action, pending] = useActionState(authenticate, "");
+  const [password, change] = useState("");
+  const [confirm, repeat] = useState("");
   const [show, setShow] = useState(false);
   const t = (ar: string, en: string) => words(lang, ar, en);
   const signup = mode === "signup",
     Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
+  if (
+    signup &&
+    message ===
+      t(
+        "افتح رسالة التأكيد في بريدك لإكمال التسجيل.",
+        "Check your inbox for the confirmation link.",
+      )
+  ) {
+    return (
+      <div role="status" className="panel stack">
+        <Mail size={30} />
+        <h2>{t("تحقق من بريدك", "Verify your email")}</h2>
+        <p>{message}</p>
+      </div>
+    );
+  }
   return (
     <form
       action={action}
       className="fields"
       onSubmit={(e) => {
+        if (signup && (password !== confirm || password.length < 8)) {
+          e.preventDefault();
+          return;
+        }
         const field = e.currentTarget.elements.namedItem(
           "timezone",
         ) as HTMLInputElement;
@@ -125,6 +150,8 @@ function Credentials({
           <KeyRound size={17} />
           <input
             id="account-password"
+            value={password}
+            onChange={(e) => change(e.target.value)}
             name="password"
             dir="ltr"
             required
@@ -147,10 +174,58 @@ function Credentials({
           </button>
         </span>
       </div>
-      {signup && (
-        <small>
-          {t("استخدم ثمانية أحرف على الأقل.", "Use at least eight characters.")}
-        </small>
+      {signup ? (
+        <>
+          <div className="strength">
+            <span
+              style={{
+                width:
+                  Math.min(
+                    100,
+                    password.length * 5 +
+                      (/[0-9]/.test(password) ? 10 : 0) +
+                      (/[^a-zA-Z0-9]/.test(password) ? 15 : 0),
+                  ) + "%",
+              }}
+            />
+          </div>
+          <small>
+            {t(
+              "استخدم ثمانية أحرف على الأقل.",
+              "Use at least eight characters.",
+            )}
+          </small>
+          <label>
+            {t("تأكيد كلمة المرور", "Confirm password")}
+            <input
+              name="confirm"
+              required
+              dir="ltr"
+              autoComplete="new-password"
+              type={show ? "text" : "password"}
+              maxLength={256}
+              value={confirm}
+              onChange={(e) => repeat(e.target.value)}
+              aria-invalid={!!confirm && password !== confirm}
+            />
+          </label>
+          {confirm && password !== confirm && (
+            <p role="alert" className="notice">
+              {t("كلمتا المرور غير متطابقتين", "Passwords must match.")}
+            </p>
+          )}
+          <label className="terms-check">
+            <input required type="checkbox" name="terms" />
+            {t("أوافق على", "I agree to the")}
+            <Link href="/terms" target="_blank" className="form-link">
+              {t("شروط الاستخدام", "Terms of use")}
+            </Link>
+          </label>
+        </>
+      ) : (
+        <Link href="/sign-in?mode=forgot" className="form-link">
+          {t("نسيت كلمة المرور؟", "Forgot password?")}
+        </Link>
       )}
       {message && (
         <p className="notice" role="status">

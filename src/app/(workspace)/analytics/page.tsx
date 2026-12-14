@@ -1,3 +1,6 @@
+import { RangeSummary } from "@/modules/analytics/range";
+import { SessionHistory } from "@/modules/analytics/history";
+import { recentSessions } from "@/modules/analytics/sessions";
 import Link from "next/link";
 import { locale, optionalWorkspace } from "@/modules/identity/session";
 import { dayInZone } from "@/modules/planner/plan";
@@ -14,7 +17,7 @@ export default async function AnalyticsPage() {
 
   if (!db || !profile) {
     return (
-      <section className="panel">
+      <section className="panel account-gate">
         <h1>{t("التحليلات والأهداف", "Analytics & goals")}</h1>
         <p className="intro">
           {t(
@@ -35,11 +38,32 @@ export default async function AnalyticsPage() {
   }
 
   const today = dayInZone(profile.timezone);
-  const analytics = await loadPersonalAnalytics(
-    db,
-    profile.id,
-    profile.timezone,
-    today,
+  const [analytics, history, taskList, roomList] = await Promise.all([
+    loadPersonalAnalytics(db, profile.id, profile.timezone, today),
+    recentSessions(),
+    db.from("tasks").select("id,title").eq("user_id", profile.id).limit(1000),
+    db.from("study_rooms").select("id,name"),
+  ]);
+  return (
+    <div className="stack">
+      <AnalyticsView analytics={analytics} lang={lang} />
+      <RangeSummary
+        today={today}
+        weekSeconds={analytics.week.seconds}
+        lang={lang}
+        userId={profile.id}
+      />
+      <SessionHistory
+        lang={lang}
+        items={history}
+        timezone={profile.timezone}
+        tasks={Object.fromEntries(
+          (taskList.data ?? []).map((r) => [r.id, r.title]),
+        )}
+        rooms={Object.fromEntries(
+          (roomList.data ?? []).map((r) => [r.id, r.name]),
+        )}
+      />
+    </div>
   );
-  return <AnalyticsView analytics={analytics} lang={lang} />;
 }

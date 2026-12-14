@@ -1,0 +1,729 @@
+.settings-stack .danger-panel input {
+  min-width: 0;
+}
+.room-header,
+.room-detail-shell,
+.room-layout,
+.room-member-list,
+.rooms-list-section,
+.room-form-panel,
+.calendar-summary,
+.studio-fields,
+.task-edit,
+.task-create-form,
+.portal-shell,
+.stack > *,
+.tasks-board > *,
+.task-create-fields label,
+.task-edit-fields label {
+  min-width: 0;
+}
+.guest-skills .node-num,
+.guest-skills .badge {
+  flex-shrink: 0;
+}
+.guest-skills a span[dir="auto"] {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+[dir="rtl"] .card-link svg,
+[dir="rtl"] .month-grid ~ svg {
+  transform: scaleX(-1);
+}
+@media (max-width: 740px) {
+  .segmented button,
+  .icon-btn,
+  .quiet,
+  .secondary,
+  .task-options button {
+    min-height: 44px;
+  }
+  .guest-skills a {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+  .guest-skills .badge {
+    font-size: 11px;
+  }
+  .studio-fields input,
+  .studio-fields select,
+  .fields input,
+  .fields select,
+  .task-create-fields input,
+  .task-edit-fields input,
+  .quick-add input {
+    font-size: 16px;
+  }
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+.month-grid strong {
+  font-size: 13px;
+  color: var(--muted);
+  padding-bottom: 10px;
+}
+.month-grid a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  min-height: 68px;
+  font-weight: 600;
+}
+.month-grid a:hover,
+.month-grid a.current {
+  background: var(--soft);
+  color: var(--accent);
+}
+.month-grid a.adjacent {
+  color: var(--muted);
+  background: transparent;
+}
+.month-grid a.picked {
+  background: var(--brand);
+  color: #fff;
+}
+.month-grid a span {
+  color: var(--accent);
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.month-grid a em {
+  font-style: normal;
+}
+.month-grid a small {
+  font-size: 11px;
+}
+.calendar-summary {
+  margin-top: 18px;
+  font-weight: 600;
+}
+.preferences {
+  max-width: 720px;
+  margin: auto;
+}
+.preferences h2,
+.history h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.preferences h2 svg,
+.history h2 svg {
+  color: var(--accent);
+}
+.preferences .panel {
+  gap: 20px;
+}
+.room-card {
+  border: 1px solid var(--line);
+  overflow: hidden;
+  align-content: start;
+  grid-template-rows: auto auto auto 1fr auto;
+}
+.room-art {
+  height: 136px;
+  border-radius: 14px;
+  background: url(/brand/lake.webp) right center/cover;
+}
+.accent-plum .room-art,
+.accent-clay .room-art {
+  background-image: url(/brand/library.webp);
+}
+.accent-slate .room-art,
+.accent-teal .room-art {
+  background-image: url(/brand/timer.webp);
+}
+.rooms-list-section .planner-tools {
+  margin-bottom: 16px;
+}
+.rooms-list-section .planner-tools input {
+  flex: 1 1 200px;
+}
+.room-card ~ .no-matches {
+  display: none;
+}
+.room-card-footer {
+  flex-wrap: wrap;
+}
+.room-focus-card {
+  background:
+    linear-gradient(95deg, var(--hero) 45%, transparent 120%),
+    url(/brand/lake.webp) right center/cover;
+}
+.room-focus-card .personal-hint {
+  max-width: 55ch;
+  color: var(--hero-text);
+}
+.room-focus-idle select {
+  max-width: min(210px, 100%);
+  min-width: 0;
+}
+.room-focus-idle {
+  max-width: 100%;
+}
+.room-focus-live .timer-clock {
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.room-member-tile,
+.buddy-card,
+.leader-row {
+  border-radius: 16px;
+  padding: 16px;
+}
+.room-member-status .studying-pill,
+.studying-pill {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.online-badge {
+  color: var(--success);
+  background: var(--success-bg);
+  border-color: transparent;
+}
+.room-member-id > div > .task-meta {
+  display: flex;
+  order: initial;
+  padding: 0;
+  width: auto;
+}
+.studio-fields > h2:has(svg) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.studio-fields > h2 svg {
+  color: var(--accent);
+}
+.room-member-id bdi,
+.chat-msg-body,
+.room-title-row,
+.room-focus-head,
+.room-card-meta {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.room-mini-avatar {
+  background: var(--soft);
+  color: var(--accent);
+}
+.rooms-guest,
+.account-gate {
+  position: relative;
+  isolation: isolate;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 44px;
+  overflow: hidden;
+}
+.rooms-guest:after,
+.account-gate:after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 46%;
+  background: url(/brand/library.webp) center/cover;
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+  z-index: -1;
+}
+.account-gate:after {
+  background-image: url(/brand/trophy.webp);
+}
+[dir="rtl"] :is(.rooms-guest, .account-gate):after {
+  transform: scaleX(-1);
+}
+.rooms-guest .intro,
+.account-gate .intro {
+  max-width: 50%;
+  margin-top: 10px;
+}
+.kpi-card {
+  justify-content: space-between;
+}
+.kpi-card .kpi-label svg {
+  color: var(--accent);
+}
+.kpi-card strong {
+  color: var(--ink);
+  letter-spacing: -0.04em;
+}
+.analytics-shell .eyeline,
+.buddies-shell .eyeline {
+  margin: 0;
+}
+.analytics-shell .intro,
+.buddies-shell .intro {
+  margin-top: -10px;
+}
+.segmented {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-muted);
+  padding: 4px;
+  border-radius: 15px;
+  flex-wrap: wrap;
+}
+.segmented button,
+.segmented a {
+  padding-inline: 12px;
+}
+.profile-summary {
+  margin: 20px 0;
+  background:
+    linear-gradient(90deg, var(--hero) 37%, transparent),
+    url(/brand/lake.webp) center 60% / cover;
+  color: var(--hero-text);
+  padding: 32px;
+}
+.profile-summary p {
+  max-width: 46ch;
+}
+.settings-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  max-width: none;
+  align-items: start;
+  margin: 0;
+}
+.settings-stack .settings {
+  margin: 0;
+  max-width: none;
+}
+.settings-stack form.fields {
+  grid-row: span 3;
+}
+.settings-stack section:first-child {
+  grid-row: 1;
+  grid-column: 2;
+}
+.settings-stack .danger-panel {
+  background: var(--error-bg);
+  border: 0;
+}
+.danger-panel button {
+  color: var(--error);
+}
+.rooms-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+}
+.leaderboard-rank {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.rank-top-1 .leaderboard-rank {
+  background: #ffedb5;
+  color: #764100 !important;
+}
+.rank-top-2 .leaderboard-rank {
+  background: #edf0f6;
+  color: #454666;
+}
+.rank-top-3 .leaderboard-rank {
+  background: #ffe1cd;
+  color: #81451b;
+}
+@media (max-width: 960px) {
+  .settings-stack {
+    display: flex;
+  }
+  .settings-stack .settings {
+    width: 100%;
+  }
+  .profile-summary {
+    background: var(--hero);
+  }
+}
+.analytics-two-col h2:has(svg) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.analytics-two-col h2 svg {
+  color: var(--accent);
+}
+.history-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) 1fr 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.history-row small {
+  color: var(--muted);
+  display: block;
+}
+.history-row strong {
+  overflow-wrap: anywhere;
+}
+.history .planner-tools {
+  margin-bottom: 12px;
+}
+.achievements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+}
+.medal {
+  text-align: center;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.medal .mark {
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+  border: 6px double var(--purple-400);
+}
+.medal[data-locked="false"] .mark {
+  background: linear-gradient(140deg, #fff2bf, #ffbf47);
+  color: #764100;
+  border-color: #f5b431;
+  box-shadow: 0 8px 18px #ed9f1930;
+}
+.medal progress {
+  width: 100%;
+  height: 10px;
+}
+.medal p,
+.history p {
+  color: var(--muted);
+}
+.tour {
+  max-width: 530px;
+  display: grid;
+  gap: 18px;
+  margin: clamp(16px, 5vh, 56px) auto;
+  text-align: center;
+}
+.tour img {
+  width: min(100%, 360px);
+  border-radius: 24px;
+  margin: auto;
+}
+.tour .intro {
+  margin-inline: auto;
+}
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.dots i {
+  width: 8px;
+  height: 8px;
+  background: var(--line-strong);
+  border-radius: 8px;
+}
+.dots i[aria-current] {
+  width: 24px;
+  background: var(--accent);
+}
+.tour .card-link {
+  justify-self: center;
+}
+.login {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface);
+}
+.login-aside {
+  position: relative;
+  isolation: isolate;
+  background: var(--hero);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(32px, 5vw, 88px);
+  gap: clamp(50px, 12vh, 160px);
+  overflow: hidden;
+}
+.login-aside:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  top: 29%;
+  background: url(/brand/lake.webp) 79% center/cover;
+  mask-image: linear-gradient(transparent, #000 38%);
+  z-index: -1;
+}
+[data-theme="dark"] .login-aside:before {
+  filter: brightness(0.67);
+}
+.login-aside h2 {
+  font-size: clamp(40px, 4.4vw, 74px);
+  line-height: 1.12;
+  letter-spacing: -0.055em;
+}
+.login-aside h2 span {
+  display: block;
+  color: var(--accent);
+}
+.login-main {
+  padding: 24px clamp(20px, 5vw, 84px) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.login-main header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.login-main header .brand {
+  display: none;
+}
+.login-main .auth-content {
+  margin: auto;
+  width: min(420px, 100%);
+}
+.auth-content .intro {
+  margin-bottom: 20px;
+}
+.auth-content .fields > .primary {
+  justify-content: center;
+}
+.auth-content .fields {
+  gap: 14px;
+}
+.auth-content .fields .terms-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.auth-content .fields .terms-check input {
+  width: 18px;
+  height: 18px;
+}
+.form-link {
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 600;
+  justify-self: end;
+}
+.strength {
+  height: 5px;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+.strength span {
+  height: 100%;
+  display: block;
+  background: var(--accent);
+  transition: width 0.25s;
+}
+.splash {
+  min-height: 72dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+}
+.splash .symbol {
+  width: 72px;
+  height: 72px;
+  animation: enter 0.45s var(--ease);
+}
+.splash .brand {
+  flex-direction: column;
+  gap: 18px;
+  font-size: 38px;
+}
+.splash .wordmark {
+  animation: reveal 0.8s ease;
+}
+.splash > i {
+  height: 4px;
+  border-radius: 10px;
+  width: 100px;
+  background: var(--accent);
+  animation: sweep 1s ease infinite alternate;
+}
+@media (max-width: 960px) {
+  .rooms-guest,
+  .account-gate {
+    padding: 24px;
+  }
+  .rooms-guest .intro,
+  .account-gate .intro {
+    max-width: 60%;
+  }
+  .login-main {
+    padding-inline: 24px;
+  }
+  .login-main .header-controls {
+    gap: 0;
+  }
+  .login-main .quiet {
+    padding-inline: 8px;
+  }
+  .login-main header > .quiet {
+    font-size: 13px;
+  }
+  .room-focus-card {
+    background: var(--hero);
+  }
+}
+@media (max-width: 740px) {
+  .login {
+    display: block;
+  }
+  .login-aside,
+  .login-main header > .quiet {
+    display: none;
+  }
+  .login-main {
+    padding: 16px;
+    gap: 16px;
+  }
+  .login-main header .brand {
+    display: flex;
+    margin-inline-end: auto;
+    font-size: 22px;
+  }
+  .login-main header .symbol {
+    width: 30px;
+    height: 30px;
+  }
+  .login-main .language {
+    border: 0;
+  }
+  .login-main .language svg {
+    display: none;
+  }
+  .login-main .auth-content {
+    padding-top: 4px;
+  }
+  .settings-stack .danger-panel input {
+    min-width: 0;
+  }
+  .room-header,
+  .room-detail-shell,
+  .room-layout,
+  .room-member-list,
+  .rooms-list-section,
+  .room-form-panel,
+  .calendar-summary,
+  .studio-fields,
+  .task-edit,
+  .task-create-form,
+  .portal-shell,
+  .stack > *,
+  .tasks-board > *,
+  .task-create-fields label,
+  .task-edit-fields label {
+    min-width: 0;
+  }
+  .guest-skills .node-num,
+  .guest-skills .badge {
+    flex-shrink: 0;
+  }
+  .guest-skills a span[dir="auto"] {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  [dir="rtl"] .card-link svg,
+  [dir="rtl"] .month-grid ~ svg {
+    transform: scaleX(-1);
+  }
+  @media (max-width: 740px) {
+    .segmented button,
+    .icon-btn,
+    .quiet,
+    .secondary,
+    .task-options button {
+      min-height: 44px;
+    }
+    .guest-skills a {
+      gap: 8px;
+      padding-inline: 8px;
+    }
+    .guest-skills .badge {
+      font-size: 11px;
+    }
+    .studio-fields input,
+    .studio-fields select,
+    .fields input,
+    .fields select,
+    .task-create-fields input,
+    .task-edit-fields input,
+    .quick-add input {
+      font-size: 16px;
+    }
+  }
+  .month-grid {
+    gap: 3px;
+  }
+  .month-grid a {
+    flex-direction: column;
+    font-size: 13px;
+    min-height: 48px;
+    gap: 1px;
+    border-radius: 8px;
+  }
+  .month-grid a span {
+    font-size: 10px;
+    line-height: 1.1;
+  }
+  .month-grid :is(small, em) {
+    display: none;
+  }
+  .month-grid strong {
+    font-size: 10px;
+  }
+  .history-row {
+    grid-template-columns: 1fr 1fr;
+    font-size: 14px;
+  }
+  .rooms-guest,
+  .account-gate {
+    padding: 24px 18px 220px;
+    gap: 6px;
+  }
+  .rooms-guest:after,
+  .account-gate:after {
+    width: 100%;
+    height: 210px;
+    top: auto;
+    mask-image: linear-gradient(transparent, #000 22%);
+  }
+  .rooms-guest .intro,
+  .account-gate .intro {
+    max-width: none;
+  }
+  .segmented button {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+}

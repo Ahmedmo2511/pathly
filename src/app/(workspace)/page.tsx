@@ -1,184 +1,218 @@
 import Link from "next/link";
+import { TourInvitation } from "./onboarding/tour";
 import {
-  BarChart3,
-  CalendarDays,
+  ArrowUpRight,
+  ChartNoAxesColumn,
+  CheckCircle2,
+  Clock3,
   Flame,
-  MoveUpRight,
-  Route,
   Timer,
+  Target,
   Users,
+  GraduationCap,
 } from "lucide-react";
 import { locale, optionalWorkspace } from "@/modules/identity/session";
 import { dayInZone, loadPlan } from "@/modules/planner/plan";
 import { tracks, loadRoadmap } from "@/modules/learning/catalog";
 import { GuestHome } from "@/modules/learning/guest-home";
+import { FocusTimer } from "@/modules/focus/focus-timer";
 import { loadFocusStats } from "@/modules/focus/stats";
 import { loadMyRooms } from "@/modules/rooms/server";
 import { words } from "@/shared/locale";
-import { DailyPlan } from "@/modules/planner/daily-plan";
+import { Planner } from "@/modules/planner/planner";
+import { duration } from "@/modules/analytics/duration";
+import { Bars, Ring } from "@/modules/analytics/visuals";
+import { sessionCount } from "@/modules/analytics/sessions";
 
 export default async function Home() {
   const [{ db, profile }, lang] = await Promise.all([
     optionalWorkspace(),
     locale(),
   ]);
-
-  if (!db || !profile) {
-    const catalog = db ? await tracks(db) : [];
+  const t = (ar: string, en: string) => words(lang, ar, en);
+  const today = dayInZone(profile?.timezone ?? "UTC");
+  async function course() {
+    if (!db) return null;
+    const catalog = await tracks(db);
     const first = catalog.find((track) => track.slug === "data-engineering");
-    const roadmap =
-      db && first ? await loadRoadmap(db, first, null) : null;
-    return <GuestHome roadmap={roadmap} lang={lang} />;
+    return first ? loadRoadmap(db, first, profile?.id ?? null) : null;
   }
-
-  const t = (ar: string, en: string) => words(lang, ar, en),
-    today = dayInZone(profile.timezone);
-  const [tasks, catalog, stats, myRooms] = await Promise.all([
-    loadPlan(db, profile.id, today),
-    tracks(db),
-    loadFocusStats(db, today, profile.id),
-    loadMyRooms(db),
+  const [roadmap, tasks, stats, rooms, sessions] = await Promise.all([
+    course().catch(() => null),
+    db && profile ? loadPlan(db, profile.id, today) : [],
+    db && profile ? loadFocusStats(db, today, profile.id) : null,
+    db && profile ? loadMyRooms(db) : [],
+    profile ? sessionCount(today) : 0,
   ]);
-  const first = catalog.find((track) => track.slug === "data-engineering");
-  const roadmap = first ? await loadRoadmap(db, first, profile.id) : null;
   const next = roadmap?.topics.find((topic) => topic.state !== "completed");
-  const todayMinutes = Math.floor(stats.todaySeconds / 60);
-  const goalMinutes = Math.round(stats.goalSeconds / 60);
-  const maxWeekSeconds = Math.max(
-    stats.goalSeconds,
-    ...stats.week.map((d) => d.focus_seconds),
-  );
-
-  return (
-    <>
-      <div className="eyeline">
-        <CalendarDays size={16} />
-        {new Intl.DateTimeFormat(lang, {
-          dateStyle: "full",
-          timeZone: profile.timezone,
-        }).format(new Date())}
+  const scheduled = tasks.filter((x) => x.due_date === today);
+  const metrics = stats
+    ? [
+        {
+          icon: Clock3,
+          label: t("وقت التركيز", "Focus time"),
+          value: duration(stats.todaySeconds, lang),
+        },
+        {
+          icon: CheckCircle2,
+          label: t("مهام مكتملة", "Tasks done"),
+          value:
+            scheduled.filter((x) => x.state === "completed").length +
+            " / " +
+            scheduled.length,
+        },
+        {
+          icon: Flame,
+          label: t("سلسلة متواصلة", "Current streak"),
+          value:
+            stats.streak + " " + t("أيام", stats.streak === 1 ? "day" : "days"),
+        },
+        { icon: Timer, label: t("الجلسات", "Sessions"), value: sessions },
+      ]
+    : [];
+  const study = (
+    <section className="panel study-preview">
+      <div className="panel-title">
+        <h2>
+          <Users size={21} />
+          {t("غرف الدراسة", "Study rooms")}
+        </h2>
+        <Link className="card-link" href="/rooms">
+          {t("استكشف", "Explore")}
+          <ArrowUpRight size={16} />
+        </Link>
       </div>
-      <h1>{t("خطة اليوم", "Today’s plan")}</h1>
-      <p className="intro">
-        {t("أهلاً، ", "Welcome, ")}
-        <bdi>{profile.display_name}</bdi>.
-      </p>
-      <div className="home-grid">
-        <DailyPlan tasks={tasks} today={today} lang={lang} />
-        <div className="home-side">
-          {roadmap && (
-            <aside className="track-card">
-              <Route size={30} />
-              <span className="card-kicker">
-                {t("مسارك الدراسي", "Your learning roadmap")}
-              </span>
-              <h2 dir="auto">{roadmap.track.title}</h2>
-              <p>
-                {next
-                  ? t("المهارة التالية", "Next skill")
-                  : t("اكتمل المسار", "Roadmap complete")}
-              </p>
-              {next && <strong dir="auto">{next.title}</strong>}
-              <Link
-                className="light-link"
-                href={next ? "/roadmap?skill=" + next.id : "/roadmap"}
-              >
-                {t("افتح المسار", "Open roadmap")}
-                <MoveUpRight size={16} />
-              </Link>
-            </aside>
-          )}
-          <aside className="panel focus-card">
-            <div className="panel-title">
-              <h2>
-                <Timer size={20} />
-                {t("وقت التركيز", "Your focus")}
-              </h2>
-              <span className="count">
-                <Flame size={15} />
-                {stats.streak}{" "}
-                {t("أيام", stats.streak === 1 ? "day" : "days")}
-              </span>
-            </div>
-            <div className="focus-summary">
-              <div>
-                <strong dir="ltr">{todayMinutes}</strong>{" "}
-                <span>{t("دقيقة اليوم", "min today")}</span>
-              </div>
-              <p>
-                {t("الهدف اليومي للسلسلة:", "Daily streak goal:")}{" "}
-                <span dir="ltr">{goalMinutes}</span> {t("دقيقة", "min")}
-              </p>
-            </div>
-            <ul
-              className="week-days"
-              aria-label={t("تركيز آخر 7 أيام", "Last 7 days focus")}
+      {rooms.length ? (
+        <div className="stack">
+          {rooms.slice(0, 3).map((room) => (
+            <Link
+              key={room.id}
+              className="room-preview-row"
+              href={"/rooms/" + room.id}
             >
-              {stats.week.map((day) => {
-                const mins = Math.floor(day.focus_seconds / 60);
-                const pct = Math.min(
-                  100,
-                  Math.round((day.focus_seconds / maxWeekSeconds) * 100),
-                );
-                return (
-                  <li key={day.local_date}>
-                    <span className="week-date" dir="ltr">
-                      {day.local_date.slice(5)}
-                    </span>
-                    <span className="week-bar" aria-hidden="true">
-                      <span style={{ width: pct + "%" }} />
-                    </span>
-                    <span className="week-min" dir="ltr">
-                      {mins} {t("د", "m")}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="panel-footer-link">
-              <Link className="quiet" href="/analytics">
-                <BarChart3 size={15} />
-                {t("كل التحليلات والأهداف", "Full analytics & goals")}
-              </Link>
+              <bdi>{room.name}</bdi>
+              <span className="badge">
+                {room.studyingCount} {t("يركزون", "focusing")} ·{" "}
+                {room.memberCount}/{room.capacity}
+              </span>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <Link className="study-cover" href="/rooms">
+          <span>{t("ركّز مع أصدقائك", "Focus together")}</span>
+          <small>
+            {t("أنشئ غرفة خاصة أو انضم إليها", "Create or join a private room")}
+          </small>
+        </Link>
+      )}
+    </section>
+  );
+  return (
+    <div className="dashboard">
+      <FocusTimer lang={lang} variant="hero" tasks={tasks} />
+      {stats && (
+        <div className="overview panel">
+          {metrics.map(({ icon: Icon, label, value }) => (
+            <div key={label}>
+              <span>
+                <Icon size={22} />
+              </span>
+              <div>
+                <strong dir="auto">{value}</strong>
+                <small>{label}</small>
+              </div>
             </div>
-          </aside>
-          <aside className="panel rooms-preview-card">
-            <div className="panel-title">
-              <h2>
-                <Users size={18} />
-                {t("غرف الدراسة", "Study rooms")}
-              </h2>
-              <Link className="quiet" href="/rooms">
-                {t("عرض الكل", "View all")}
-              </Link>
-            </div>
-            {myRooms.length === 0 ? (
-              <p className="personal-hint">
-                {t(
-                  "انضم إلى غرفة دراسة خاصة أو أنشئ واحدة للمذاكرة مع زملائك.",
-                  "Create or join a private study room to focus alongside friends.",
-                )}
-              </p>
-            ) : (
-              <ul className="rooms-preview-list">
-                {myRooms.slice(0, 3).map((rm) => (
-                  <li key={rm.id}>
-                    <Link href={`/rooms/${rm.id}`} className="room-preview-row">
-                      <strong dir="auto">
-                        <bdi>{rm.name}</bdi>
-                      </strong>
-                      <span className="badge" dir="ltr">
-                        {rm.studyingCount} {t("يدرس", "studying")} ·{" "}
-                        {rm.memberCount}/{rm.capacity}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </aside>
+          ))}
+        </div>
+      )}
+      <div className="dashboard-grid">
+        <div className="stack">
+          <Planner tasks={tasks} today={today} lang={lang} view="home" />
+          {!profile ? (
+            <GuestHome roadmap={roadmap} lang={lang} />
+          ) : (
+            roadmap && (
+              <aside className="panel learning-preview">
+                <div className="panel-title">
+                  <h2>
+                    <GraduationCap size={22} />
+                    {roadmap.track.title}
+                  </h2>
+                  <Link
+                    className="card-link"
+                    href={next ? "/roadmap?skill=" + next.id : "/roadmap"}
+                  >
+                    {t("افتح المسار", "Open roadmap")}
+                    <ArrowUpRight size={16} />
+                  </Link>
+                </div>
+                <p className="personal-hint">
+                  {next
+                    ? t("المهارة التالية", "Next skill")
+                    : t("اكتمل المسار", "Roadmap complete")}
+                </p>
+                {next && <strong dir="auto">{next.title}</strong>}
+              </aside>
+            )
+          )}
+        </div>
+        <div className="stack">
+          {stats && (
+            <>
+              <section className="panel">
+                <div className="panel-title">
+                  <h2>
+                    <ChartNoAxesColumn size={21} />
+                    {t("تركيزك", "Your focus")}
+                  </h2>
+                  <Link href="/analytics" className="card-link">
+                    {t("التفاصيل", "Details")}
+                    <ArrowUpRight size={16} />
+                  </Link>
+                </div>
+                <div className="split">
+                  <strong>
+                    {duration(
+                      stats.week.reduce((s, x) => s + x.focus_seconds, 0),
+                      lang,
+                    )}
+                  </strong>
+                  <small>{t("آخر ٧ أيام", "Last 7 days")}</small>
+                </div>
+                <Bars
+                  days={stats.week.map((x) => ({
+                    date: x.local_date,
+                    focusSeconds: x.focus_seconds,
+                  }))}
+                  goal={stats.goalSeconds}
+                  lang={lang}
+                />
+              </section>
+              <section className="panel goal">
+                <Ring
+                  percent={(stats.todaySeconds * 100) / stats.goalSeconds}
+                />
+                <div>
+                  <h2>
+                    <Target size={18} />
+                    {t("هدف اليوم", "Daily goal")}
+                  </h2>
+                  <p>
+                    {duration(stats.todaySeconds, lang)} /{" "}
+                    {duration(stats.goalSeconds, lang)}
+                  </p>
+                  <Link className="card-link" href="/analytics#goal">
+                    {t("تعديل الهدف", "Edit goal")}
+                  </Link>
+                </div>
+              </section>
+            </>
+          )}
+          {study}
+          {!profile && <TourInvitation lang={lang} />}
         </div>
       </div>
-    </>
+    </div>
   );
 }

@@ -103,7 +103,7 @@ export function ProfileForm({
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `pathly-export-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `focuzzz-export-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -297,7 +297,7 @@ export function ProfileForm({
       </section>
 
       <form
-        className="panel settings danger-panel"
+        className="panel settings danger-panel studio-fields"
         onSubmit={(e) => void handleDeleteAccount(e)}
       >
         <h2>{t("حذف الحساب ومسح البيانات", "Delete account & erase data")}</h2>
@@ -317,7 +317,11 @@ export function ProfileForm({
             required
           />
         </label>
-        <button type="submit" className="secondary" disabled={deleteBusy}>
+        <button
+          type="submit"
+          className="secondary"
+          disabled={deleteBusy || deletePhrase !== "DELETE"}
+        >
           <Trash2 size={15} />
           {t("حذف حسابي نهائياً", "Permanently delete my account")}
         </button>

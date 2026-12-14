@@ -1,10 +1,18 @@
-# Pathly
+# Focuzzz
+
+Focuzzz brings a study timer, task planner, calendar and learning roadmaps into one English and Arabic workspace. Start with the [UI guide](docs/UI_ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md), [brand assets](docs/BRAND_GUIDELINES.md), [API integration notes](docs/API_INTEGRATION.md) and [test report](docs/TESTING.md).
+
+The web product has been renamed. The existing mobile API at `https://pathly-sandy.vercel.app/api/v1`, package identifiers, environment variables, auth cookies and deployment settings retain their original names. Use a local Supabase project for development and tests.
+
+![Focuzzz workspace](docs/screens/dashboard.png)
+
+## Learning workspace
 
 An English-default (with Arabic RTL support) learning workspace for data and AI learners. This repository implements the learner workspace and the Phase 3 Data Engineering curriculum & editorial studio: guest exploration of published roadmaps and local Pomodoro sessions, dark/light theme support, authentication, a 14-skill hands-on Data Engineering pipeline track with downloadable datasets and Arabic video lessons, the personal task planner, server-timed focus sessions & streaks, and a curator/admin release studio.
 
 ## Run locally
 
-The roadmap’s module names, skill titles, explanations, learning outcomes, exercises, and answer checks follow the interface language from a database-backed bilingual model. Its videos retain their original Arabic titles and audio. The theme follows device changes while the site is open until you choose a personal override.
+The roadmap’s module names, skill titles, explanations, learning outcomes, exercises, and answer checks follow the interface language from a database-backed bilingual model. Its videos retain their original Arabic titles and audio. New browsers start in light mode. The header toggles light and dark modes. Open **Settings → Appearance & language** to follow the device instead.
 
 Use Node.js 22.18 or later, Python 3.11+, and Docker with Linux containers. Start Docker, then run these commands from the repository root.
 
@@ -14,7 +22,7 @@ npm run setup:local
 npm run dev
 ```
 
-Open [Pathly on this computer](http://127.0.0.1:3000) (or `http://127.0.0.1:3101` if running the local production server). First-time visitors land directly on an English, left-to-right workspace where they can browse published roadmaps and start a local Pomodoro without creating an account. Use the language toggle (**العربية** / **English**) to switch between Arabic RTL and English LTR, and use the theme toggle (**Dark** / **Light**) to override your device theme.
+Open [Focuzzz on this computer](http://127.0.0.1:3000) (or `http://127.0.0.1:3101` if running the local production server). First-time visitors land directly on an English, left-to-right workspace where they can browse published roadmaps and start a local Pomodoro without creating an account. Use the language toggle (**العربية** / **English**) to switch between Arabic RTL and English LTR, and open [/design-system](http://127.0.0.1:3000/design-system) in development to inspect components and download the editable brand files.
 
 The setup command starts PostgreSQL, Supabase Auth, PostgREST and their gateway. On a clean startup it applies all migrations (including the editorial schema and 14-skill Data Engineering Release 2) and seeds the catalog. It writes the local API URL and public application key to `.env.local` if that file does not already exist. The API uses port `55321` and PostgreSQL uses `55322`. Stop the stack with `npx supabase stop`.
 
@@ -44,10 +52,11 @@ Phase 6 (Sprint S7 — Release Readiness, Safety & Operations) adds one forward 
 
 ## Try the learner journey
 
-1. **Guest mode (`/`)**: Click **Explore roadmaps** to browse published skills and prerequisites, open Arabic video lessons (labeled by language), download the project CSVs/starter code, inspect **Check your answer**, or click **Start a Pomodoro** to run a local countdown that survives navigation and page refresh without creating server-side tracking records.
+1. **Guest mode (`/`)**: Click **Explore roadmaps** to browse published skills and prerequisites, open Arabic video lessons (labeled by language), download the project CSVs/starter code, inspect **Check your answer**, add browser-local tasks, or click **Start focus** to run a local countdown that survives navigation and page refresh without creating server-side tracking records.
 2. **Optional account (`Create account` / `Sign in`)**: New accounts start in English unless you switched to Arabic first. If you sign up while a guest timer is active, you can finish that countdown locally without retroactively crediting anonymous minutes.
-3. **Today’s plan (`/`) & My tasks (`/tasks`)**: Add tasks, mark them complete, edit priority or estimate, reorder today’s tasks, move an open task to tomorrow, move overdue tasks to today, or archive tasks without losing recorded focus time.
-4. **Server-timed Focus & Streaks**: Once signed in, starting the **Focus timer** (25/50/60/90-minute countdown or free focus) or starting focus from a task/skill creates a server-timed session with a 90 s heartbeat lease. Today’s credited minutes, 7-day breakdown, and daily streak (25+ credited minutes/day) appear on **Today’s plan**.
+3. **Today’s plan (`/`) & My tasks (`/tasks`)**: Add tasks, mark them complete, edit priority or estimate, switch between List and Board, reorder today’s tasks, move an open task to tomorrow, move overdue tasks to today, or archive tasks without losing recorded focus time.
+   - In **Board**, drop a card on **Today** or **Upcoming** to open it and set its due date to today or tomorrow. **Completed** preserves the due date. **Overdue** appears automatically when needed. Use the checkbox or **Options → Edit or reschedule** for keyboard and touch input or to pick another date.
+4. **Server-timed Focus & Streaks**: Once signed in, starting the **Focus timer** (25/50/60/90-minute preset, a custom 5–240 minute duration or stopwatch) or starting focus from a task/skill creates a server-timed session with a 90 s heartbeat lease. Today’s credited minutes, 7-day breakdown, and daily streak (25+ credited minutes/day) appear on **Today’s plan**.
 5. **Roadmap (`/roadmap`)**: The expanded Data Engineering track spans 5 modules and 14 skills (13 required + 1 optional next-steps skill) built around one end-to-end project (`customers.csv` + `orders_raw.csv` -> Python validation -> idempotent SQLite load -> SQL reporting & failure diagnosis). Signed-in learners can mark skills complete, add them to today’s plan, start linked focus sessions, or click **Customize roadmap** to fork an isolated private snapshot.
 6. **My Roadmap (`/my-roadmap`, `/my-roadmap/[id]`)**:
    - Forking uses a retry-safe `Idempotency-Key` and pins the snapshot to the published source release (`source_release_id`, `source_version`) so future official releases never mutate your personal roadmap.
@@ -150,4 +159,4 @@ Use a separate Supabase project for staging. Set `NEXT_PUBLIC_SUPABASE_URL` and 
 
 ## Delivery boundary
 
-V1 (Sprints S0–S7) is complete: English/Arabic RTL-LTR guest & signed-in workspace, dark/light themes, 14-skill Orders Pipeline Data Engineering curriculum with verified capstone & Content QA (`npm run qa:content`), `/studio` curator/admin editor & video issue queue, private personal roadmaps (`/my-roadmap`), private invite-only study rooms (`/rooms`, `/rooms/[roomId]`) with daily/weekly standings, Hall of Fame, weekly recap automation, muting, message deletion, reporting & archiving, privacy-first study buddies (`/buddies`), in-app notifications, personal analytics & effective-dated daily goals (`/analytics`), personal task planner, server-timed focus sessions/streaks, controlled avatar uploads with EXIF stripping, personal data export & account erasure (`/settings`), `/privacy` & `/terms`, security/CSP headers, `/api/v1/health`, and [docs/RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md). Post-V1 (P1/P2) roadmap items include additional official tracks (Data Analysis, Data Science, AI/ML), recurring tasks/subtasks, and resource suggestions.
+The underlying V1 feature set covers English/Arabic RTL-LTR guest & signed-in workspace, dark/light themes, 14-skill Orders Pipeline Data Engineering curriculum with verified capstone & Content QA (`npm run qa:content`), `/studio` curator/admin editor & video issue queue, private personal roadmaps (`/my-roadmap`), private invite-only study rooms (`/rooms`, `/rooms/[roomId]`) with daily/weekly standings, Hall of Fame, weekly recap automation, muting, message deletion, reporting & archiving, privacy-first study buddies (`/buddies`), in-app notifications, personal analytics & effective-dated daily goals (`/analytics`), personal task planner, server-timed focus sessions/streaks, controlled avatar uploads with EXIF stripping, personal data export & account erasure (`/settings`), `/privacy` & `/terms`, security/CSP headers, `/api/v1/health`, and [docs/RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md). Post-V1 (P1/P2) roadmap items include additional official tracks (Data Analysis, Data Science, AI/ML), recurring tasks/subtasks, and resource suggestions.

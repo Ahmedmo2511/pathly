@@ -27,6 +27,7 @@ export type FocusView = {
 };
 
 export type GuestTimer = {
+  isBreak?: boolean;
   mode: FocusMode;
   state: "active" | "paused";
   targetSeconds: number | null;
@@ -55,7 +56,10 @@ export function remainingSeconds(
   nowMs: number,
 ): number {
   if (view.targetSeconds === null) return 0;
-  return Math.max(0, view.targetSeconds - elapsedSeconds(view, receivedAtMs, nowMs));
+  return Math.max(
+    0,
+    view.targetSeconds - elapsedSeconds(view, receivedAtMs, nowMs),
+  );
 }
 
 export function startGuestTimer(
@@ -65,7 +69,9 @@ export function startGuestTimer(
   nowMs: number,
 ): GuestTimer {
   const limitSeconds =
-    mode === "countdown" ? Math.max(60, targetSeconds ?? 1500) : FREE_CAP_SECONDS;
+    mode === "countdown"
+      ? Math.max(60, targetSeconds ?? 1500)
+      : FREE_CAP_SECONDS;
   const trimmedLabel = label?.trim() || null;
   return {
     mode,
@@ -91,12 +97,18 @@ export function guestElapsedSeconds(timer: GuestTimer, nowMs: number): number {
   return Math.floor(guestElapsedMs(timer, nowMs) / 1000);
 }
 
-export function guestRemainingSeconds(timer: GuestTimer, nowMs: number): number {
+export function guestRemainingSeconds(
+  timer: GuestTimer,
+  nowMs: number,
+): number {
   if (timer.targetSeconds === null) return 0;
   return Math.max(0, timer.targetSeconds - guestElapsedSeconds(timer, nowMs));
 }
 
-export function isGuestTimerFinished(timer: GuestTimer, nowMs: number): boolean {
+export function isGuestTimerFinished(
+  timer: GuestTimer,
+  nowMs: number,
+): boolean {
   if (timer.state !== "active") return false;
   if (timer.deadlineMs !== null) return nowMs >= timer.deadlineMs;
   const limitMs = (timer.targetSeconds ?? FREE_CAP_SECONDS) * 1000;
@@ -166,6 +178,7 @@ export function parseGuestTimer(raw: string | null): GuestTimer | null {
       return null;
     }
     return {
+      ...(parsed.isBreak ? { isBreak: true } : {}),
       mode: parsed.mode,
       state: parsed.state,
       targetSeconds: parsed.targetSeconds ?? null,

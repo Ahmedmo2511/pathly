@@ -36,7 +36,9 @@ test("fresh English guest visits /, switches language & dark mode, and sees publ
   const { data: roadmap } = await mapRes.json();
   expect(roadmap.topics).toHaveLength(14);
   expect(roadmap.modules).toHaveLength(5);
-  expect(roadmap.topics[0].title).toBe("Understand the dataset & business question");
+  expect(roadmap.topics[0].title).toBe(
+    "Understand the dataset & business question",
+  );
 
   for (const endpoint of [
     "/api/v1/me",
@@ -69,7 +71,9 @@ test("fresh English guest visits /, switches language & dark mode, and sees publ
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 
   // Switch back to English and verify persistence
-  await expect(page.getByRole("heading", { name: "هندسة البيانات" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "هندسة البيانات" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "English" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
@@ -79,11 +83,12 @@ test("fresh English guest visits /, switches language & dark mode, and sees publ
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("link", { name: "Roadmap", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("device dark mode is followed on first visit and explicit light override persists", async ({
+test("light is the default, system follows the device and explicit light persists", async ({
   browser,
   baseURL,
 }) => {
@@ -94,9 +99,15 @@ test("device dark mode is followed on first visit and explicit light override pe
   try {
     const page = await darkContext.newPage();
     await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.goto("/preferences");
+    await page.getByRole("button", { name: "Use system theme" }).click();
+    await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-    await expect(page.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Switch to light mode" }),
+    ).toBeVisible();
     await page.emulateMedia({ colorScheme: "light" });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.emulateMedia({ colorScheme: "dark" });
@@ -165,6 +176,10 @@ test("guest browses roadmap, dismisses invite, runs local Pomodoro across refres
   await page.getByLabel("Display name").fill("Guest Graduate");
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  if (await page.locator('input[name="confirm"]').count()) {
+    await page.getByLabel("Confirm password").fill(password);
+    await page.locator('input[name="terms"]').check();
+  }
   await page
     .locator("form")
     .getByRole("button", { name: "Create account", exact: true })
@@ -202,6 +217,10 @@ async function signUp(page: Page) {
   await page.getByLabel("Display name").fill("Pathly Test");
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  if (await page.locator('input[name="confirm"]').count()) {
+    await page.getByLabel("Confirm password").fill(password);
+    await page.locator('input[name="terms"]').check();
+  }
   await page
     .locator("form")
     .getByRole("button", { name: "Create account", exact: true })
@@ -217,19 +236,22 @@ test("new account created after switching to Arabic starts in Arabic RTL", async
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "العربية" }).click();
-  await page.getByRole("banner").getByRole("link", { name: "إنشاء حساب" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "إنشاء حساب" })
+    .click();
   const email = "pathly-" + randomUUID() + "@example.com";
   const password = "Pathly-test-" + randomUUID();
   await page.getByLabel("اسم العرض").fill("متعلم جديد");
   await page.getByLabel("البريد الإلكتروني").fill(email);
   await page.getByLabel("كلمة المرور", { exact: true }).fill(password);
+  await page.getByLabel("تأكيد كلمة المرور").fill(password);
+  await page.locator('input[name="terms"]').check();
   await page
     .locator("form")
     .getByRole("button", { name: "إنشاء حساب", exact: true })
     .click();
-  await expect(
-    page.getByRole("heading", { name: "خطة اليوم" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "خطة اليوم" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });
@@ -264,6 +286,10 @@ test("a learner signs up, plans, studies, updates a profile, and signs back in",
   await expect(page).toHaveURL(/sign-in/);
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  if (await page.locator('input[name="confirm"]').count()) {
+    await page.getByLabel("Confirm password").fill(password);
+    await page.locator('input[name="terms"]').check();
+  }
   await page
     .locator("form")
     .getByRole("button", { name: "Sign in", exact: true })
@@ -342,7 +368,10 @@ test("learner manages tasks and runs a focus session", async ({ page }) => {
   ).toBeVisible();
 
   // Edit first task title
-  await page.getByRole("button", { name: "Edit: Study SQL indexes" }).click();
+  await page
+    .getByRole("button", { name: "Options: Study SQL indexes" })
+    .click();
+  await page.getByRole("button", { name: "Edit or reschedule" }).click();
   await page
     .getByLabel("Task title", { exact: true })
     .fill("Study SQL B-Tree indexes");
@@ -353,10 +382,11 @@ test("learner manages tasks and runs a focus session", async ({ page }) => {
 
   // Move second task to tomorrow -> appears under Upcoming
   await page
-    .getByRole("button", { name: "Move to tomorrow: Read docs tomorrow" })
+    .getByRole("button", { name: "Options: Read docs tomorrow" })
     .click();
+  await page.getByRole("button", { name: "Move to tomorrow" }).click();
   await expect(
-    page.getByRole("button", { name: "Move to tomorrow: Read docs tomorrow" }),
+    page.locator(".plan").getByRole("checkbox", { name: "Read docs tomorrow" }),
   ).toHaveCount(0);
   await expect(
     page
@@ -367,7 +397,8 @@ test("learner manages tasks and runs a focus session", async ({ page }) => {
   ).toBeVisible();
 
   // Archive temporary task
-  await page.getByRole("button", { name: "Archive: Temporary task" }).click();
+  await page.getByRole("button", { name: "Options: Temporary task" }).click();
+  await page.getByRole("button", { name: "Archive", exact: true }).click();
   await expect(
     page.getByRole("checkbox", { name: "Temporary task" }),
   ).toHaveCount(0);
@@ -387,7 +418,10 @@ test("learner manages tasks and runs a focus session", async ({ page }) => {
   await expect(page.getByRole("timer")).toHaveCount(0);
 
   // Add a roadmap skill to today's plan
-  const confirmation = page.getByText("Focus session completed and time saved.", { exact: true });
+  const confirmation = page.getByText(
+    "Focus session completed and time saved.",
+    { exact: true },
+  );
   await expect(confirmation).toBeVisible();
   await expect(confirmation).toHaveCSS("position", "fixed");
   await expect(confirmation).toBeHidden({ timeout: 8000 });
@@ -397,9 +431,7 @@ test("learner manages tasks and runs a focus session", async ({ page }) => {
 
   // Return to Today and verify focus card and added skill task are visible
   await page.getByRole("link", { name: "Today", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Your focus" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your focus" })).toBeVisible();
   await expect(
     page.getByRole("checkbox", {
       name: "Understand the dataset & business question",
@@ -412,7 +444,9 @@ test("learner explores expanded 14-skill roadmap, switches language, downloads C
 }) => {
   await page.goto("/roadmap");
   await expect(
-    page.getByRole("heading", { name: "Understand the dataset & business question" }),
+    page.getByRole("heading", {
+      name: "Understand the dataset & business question",
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Project Brief & Raw CSV" }),
@@ -441,4 +475,32 @@ test("learner explores expanded 14-skill roadmap, switches language, downloads C
   ).toBeVisible();
   await page.getByText("تحقّق من إجابتك").click();
   await expect(page.locator("details.answer-check p")).toBeVisible();
+});
+
+test("task board moves persist between views and across reloads", async ({
+  page,
+}) => {
+  await signUp(page);
+  await page.goto("/tasks");
+  await page.getByRole("button", { name: "Board", exact: true }).click();
+  await page.getByLabel("New task title").fill("Plan project");
+  await page.getByRole("button", { name: "Add task", exact: true }).click();
+  const card = page.locator(".board-card").filter({ hasText: "Plan project" });
+  const checkbox = page.getByRole("checkbox", { name: "Plan project" });
+  for (const lane of ["later", "done", "today"]) {
+    await expect(checkbox).toBeEnabled();
+    const target = page.locator('[data-lane="' + lane + '"]');
+    const response = page.waitForResponse(
+      (r) =>
+        r.request().method() === "PATCH" && r.url().includes("/api/v1/tasks/"),
+    );
+    await card.dragTo(target.locator("h2"));
+    expect((await response).ok()).toBeTruthy();
+    await expect(target).toContainText("Plan project");
+    await page.reload();
+    await expect(target).toContainText("Plan project");
+  }
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await expect(checkbox).not.toBeChecked();
+  await expect(page.locator(".board-card")).toHaveCount(0);
 });

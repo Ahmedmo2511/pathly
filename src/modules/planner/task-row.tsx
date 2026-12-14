@@ -1,10 +1,13 @@
 "use client";
 
+import { Modal } from "@/shared/modal";
 import { useState } from "react";
 import {
   Archive,
+  Copy,
   ArrowDown,
   ArrowUp,
+  Ellipsis,
   CalendarArrowUp,
   Pencil,
   Play,
@@ -32,6 +35,7 @@ export function TaskRow({
   onMoveToTomorrow,
   onMoveOrder,
   onArchive,
+  onDuplicate,
   onStartFocus,
 }: {
   task: Task;
@@ -45,9 +49,11 @@ export function TaskRow({
   onSaveEdit: (task: Task, patch: TaskPatch) => Promise<void>;
   onMoveToTomorrow: (task: Task) => void;
   onMoveOrder?: (task: Task, direction: "up" | "down") => void;
+  onDuplicate?: (task: Task) => void;
   onArchive: (task: Task) => void;
   onStartFocus: (task: Task) => void;
 }) {
+  const [menu, showMenu] = useState(false);
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(task.title);
   const [dueDate, setDueDate] = useState(task.due_date);
@@ -62,7 +68,9 @@ export function TaskRow({
     setDueDate(task.due_date);
     setPriority(task.priority);
     setEstimateMinutes(
-      task.estimate_seconds ? String(Math.round(task.estimate_seconds / 60)) : "",
+      task.estimate_seconds
+        ? String(Math.round(task.estimate_seconds / 60))
+        : "",
     );
     setEditing(true);
   }
@@ -140,7 +148,11 @@ export function TaskRow({
           </label>
         </div>
         <div className="task-edit-actions">
-          <button className="primary" type="submit" disabled={busy || !title.trim()}>
+          <button
+            className="primary"
+            type="submit"
+            disabled={busy || !title.trim()}
+          >
             {t("حفظ", "Save")}
           </button>
           <button
@@ -193,62 +205,74 @@ export function TaskRow({
         >
           <Play size={16} />
         </button>
-        {onMoveOrder && (
-          <>
-            <button
-              type="button"
-              className="quiet icon-btn"
-              disabled={busy || !canMoveUp}
-              aria-label={t("تحريك لأعلى: ", "Move up: ") + task.title}
-              title={t("تحريك لأعلى", "Move up")}
-              onClick={() => onMoveOrder(task, "up")}
-            >
-              <ArrowUp size={16} />
-            </button>
-            <button
-              type="button"
-              className="quiet icon-btn"
-              disabled={busy || !canMoveDown}
-              aria-label={t("تحريك لأسفل: ", "Move down: ") + task.title}
-              title={t("تحريك لأسفل", "Move down")}
-              onClick={() => onMoveOrder(task, "down")}
-            >
-              <ArrowDown size={16} />
-            </button>
-          </>
-        )}
-        {task.state === "open" && task.due_date <= today && (
-          <button
-            type="button"
-            className="quiet icon-btn"
-            disabled={busy}
-            aria-label={t("نقل إلى الغد: ", "Move to tomorrow: ") + task.title}
-            title={t("نقل إلى الغد", "Move to tomorrow")}
-            onClick={() => onMoveToTomorrow(task)}
+        <button
+          type="button"
+          className="quiet icon-btn"
+          disabled={busy}
+          aria-label={t("خيارات: ", "Options: ") + task.title}
+          title={t("خيارات المهمة", "Task options")}
+          onClick={() => showMenu(true)}
+        >
+          <Ellipsis size={19} />
+        </button>
+        {menu && (
+          <Modal
+            title={task.title}
+            close={() => showMenu(false)}
+            closeLabel={t("إغلاق", "Close")}
           >
-            <CalendarArrowUp size={16} />
-          </button>
+            <div
+              className="task-options"
+              onClick={(e) => {
+                if ((e.target as Element).closest("button")) showMenu(false);
+              }}
+            >
+              <button className="quiet" onClick={openEdit}>
+                <Pencil size={18} />
+                {t("تعديل أو تغيير الموعد", "Edit or reschedule")}
+              </button>
+              {task.state === "open" && task.due_date <= today && (
+                <button
+                  className="quiet"
+                  onClick={() => onMoveToTomorrow(task)}
+                >
+                  <CalendarArrowUp size={18} />
+                  {t("نقل إلى الغد", "Move to tomorrow")}
+                </button>
+              )}
+              {onDuplicate && (
+                <button className="quiet" onClick={() => onDuplicate(task)}>
+                  <Copy size={18} />
+                  {t("نسخ", "Duplicate")}
+                </button>
+              )}
+              {onMoveOrder && (
+                <>
+                  <button
+                    className="quiet"
+                    disabled={!canMoveUp}
+                    onClick={() => onMoveOrder(task, "up")}
+                  >
+                    <ArrowUp size={18} />
+                    {t("تحريك لأعلى", "Move up")}
+                  </button>
+                  <button
+                    className="quiet"
+                    disabled={!canMoveDown}
+                    onClick={() => onMoveOrder(task, "down")}
+                  >
+                    <ArrowDown size={18} />
+                    {t("تحريك لأسفل", "Move down")}
+                  </button>
+                </>
+              )}
+              <button className="quiet" onClick={() => onArchive(task)}>
+                <Archive size={18} />
+                {t("أرشفة", "Archive")}
+              </button>
+            </div>
+          </Modal>
         )}
-        <button
-          type="button"
-          className="quiet icon-btn"
-          disabled={busy}
-          aria-label={t("تعديل: ", "Edit: ") + task.title}
-          title={t("تعديل", "Edit")}
-          onClick={openEdit}
-        >
-          <Pencil size={16} />
-        </button>
-        <button
-          type="button"
-          className="quiet icon-btn"
-          disabled={busy}
-          aria-label={t("أرشفة: ", "Archive: ") + task.title}
-          title={t("أرشفة", "Archive")}
-          onClick={() => onArchive(task)}
-        >
-          <Archive size={16} />
-        </button>
       </div>
     </div>
   );

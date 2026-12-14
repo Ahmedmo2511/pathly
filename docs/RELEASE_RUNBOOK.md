@@ -1,4 +1,4 @@
-# Pathly Release Runbook, Go/No-Go Checklist & Incident Playbook
+# Focuzzz Release Runbook, Go/No-Go Checklist & Incident Playbook
 
 This operational runbook implements Sprint S7 release governance from `Pathly_Technical_Design_and_Product_Specification.pdf` (Sections 33–36).
 

@@ -54,12 +54,14 @@ import type {
 } from "./server";
 
 export function RoomView({
+  tasks,
   initialSnapshot,
   initialLeaderboard = null,
   initialResults = [],
   currentUserId,
   lang,
 }: {
+  tasks: { id: string; title: string }[];
   initialSnapshot: RoomSnapshot;
   initialLeaderboard?: RoomLeaderboard | null;
   initialResults?: WeeklyResult[];
@@ -81,7 +83,10 @@ export function RoomView({
     syncActive,
   } = useFocus();
 
-  const [snapshot, setSnapshot] = useState<RoomSnapshot | null>(initialSnapshot);
+  const [taskId, selectTask] = useState("");
+  const [snapshot, setSnapshot] = useState<RoomSnapshot | null>(
+    initialSnapshot,
+  );
   const [messages, setMessages] = useState<RoomMessage[]>(
     initialSnapshot.messages,
   );
@@ -104,7 +109,9 @@ export function RoomView({
   const [rulesAcceptBusy, setRulesAcceptBusy] = useState(false);
   const [prefBusy, setPrefBusy] = useState(false);
   const [reports, setReports] = useState<RoomReportItem[]>([]);
-  const [reportTargetMsg, setReportTargetMsg] = useState<RoomMessage | null>(null);
+  const [reportTargetMsg, setReportTargetMsg] = useState<RoomMessage | null>(
+    null,
+  );
   const [reportReason, setReportReason] = useState("");
   const [reportBusy, setReportBusy] = useState(false);
 
@@ -149,7 +156,8 @@ export function RoomView({
     (incoming: RoomMessage[], mode: "tail" | "older") => {
       setMessages((prev) => {
         const byId = new Map<string, RoomMessage>();
-        const ordered = mode === "older" ? [...incoming, ...prev] : [...prev, ...incoming];
+        const ordered =
+          mode === "older" ? [...incoming, ...prev] : [...prev, ...incoming];
         for (const msg of ordered) byId.set(msg.id, msg);
         return Array.from(byId.values()).sort((a, b) =>
           a.createdAt === b.createdAt
@@ -244,7 +252,9 @@ export function RoomView({
   if (accessLost || !snapshot) {
     return (
       <section className="panel">
-        <h1>{t("انتهت صلاحية الوصول إلى الغرفة", "Room access unavailable")}</h1>
+        <h1>
+          {t("انتهت صلاحية الوصول إلى الغرفة", "Room access unavailable")}
+        </h1>
         <p className="intro">
           {t(
             "لم تعد عضواً في هذه الغرفة أو تم إيقاف وصولك. إذا كنت تدير جلسة تركيز، فقد أُوقف احتساب وقت الغرفة لها.",
@@ -297,7 +307,7 @@ export function RoomView({
       );
       return;
     }
-    await start({ roomId });
+    await start({ roomId, ...(taskId ? { taskId } : {}) });
     await fetchSnapshot();
     if (boardTab !== "hof") await fetchBoard(boardTab);
   }
@@ -396,7 +406,12 @@ export function RoomView({
       });
       setReportTargetMsg(null);
       setReportReason("");
-      setManageMsg(t("تم إرسال البلاغ لمشرفي الغرفة.", "Report submitted to room moderators."));
+      setManageMsg(
+        t(
+          "تم إرسال البلاغ لمشرفي الغرفة.",
+          "Report submitted to room moderators.",
+        ),
+      );
     } catch (err) {
       setChatErr(
         err instanceof ApiError && err.serverMessage
@@ -500,7 +515,10 @@ export function RoomView({
           /* ignore */
         }
         setManageMsg(
-          t("تم توليد رابط دعوة جديد وإلغاء القديم.", "New invite link created; previous invite revoked."),
+          t(
+            "تم توليد رابط دعوة جديد وإلغاء القديم.",
+            "New invite link created; previous invite revoked.",
+          ),
         );
       } else {
         setLocalInviteToken("");
@@ -626,9 +644,13 @@ export function RoomView({
         </span>
       </div>
 
-      <header className={`panel room-header accent-${snapshot.room.accentColor}`}>
+      <header
+        className={`panel room-header accent-${snapshot.room.accentColor}`}
+      >
         <div className="room-header-main">
-          <span className={`room-monogram large accent-${snapshot.room.accentColor}`}>
+          <span
+            className={`room-monogram large accent-${snapshot.room.accentColor}`}
+          >
             {formatInitials(snapshot.room.name)}
           </span>
           <div>
@@ -689,16 +711,16 @@ export function RoomView({
           <div className="panel-title">
             <h2>
               <ScrollText size={18} />
-              {t(
-                "تم تحديث قواعد الغرفة",
-                "Room rules have been updated",
-              )}{" "}
-              (v{snapshot.room.rulesVersion})
+              {t("تم تحديث قواعد الغرفة", "Room rules have been updated")} (v
+              {snapshot.room.rulesVersion})
             </h2>
           </div>
           <p dir="auto">
             {snapshot.room.rulesText ||
-              t("يرجى مراجعة القواعد والموافقة للمتابعة.", "Review and accept the updated rules to continue chatting or starting room sessions.")}
+              t(
+                "يرجى مراجعة القواعد والموافقة للمتابعة.",
+                "Review and accept the updated rules to continue chatting or starting room sessions.",
+              )}
           </p>
           <button
             type="button"
@@ -734,8 +756,14 @@ export function RoomView({
               </h2>
               <p className="personal-hint">
                 {snapshot.room.hasActiveInvite
-                  ? t("توجد دعوة مفعّلة حالياً.", "An active invite is currently enabled.")
-                  : t("لا توجد دعوة مفعّلة حالياً.", "Invite access is currently revoked.")}
+                  ? t(
+                      "توجد دعوة مفعّلة حالياً.",
+                      "An active invite is currently enabled.",
+                    )
+                  : t(
+                      "لا توجد دعوة مفعّلة حالياً.",
+                      "Invite access is currently revoked.",
+                    )}
               </p>
               {localInviteToken && (
                 <div className="invite-inline-box">
@@ -876,7 +904,9 @@ export function RoomView({
                         type="button"
                         className="secondary"
                         disabled={manageBusy}
-                        onClick={() => void handleResolveReport(rep.id, "resolved")}
+                        onClick={() =>
+                          void handleResolveReport(rep.id, "resolved")
+                        }
                       >
                         {t("تمت المعالجة", "Resolve")}
                       </button>
@@ -884,7 +914,9 @@ export function RoomView({
                         type="button"
                         className="quiet"
                         disabled={manageBusy}
-                        onClick={() => void handleResolveReport(rep.id, "dismissed")}
+                        onClick={() =>
+                          void handleResolveReport(rep.id, "dismissed")
+                        }
                       >
                         {t("تجاهل", "Dismiss")}
                       </button>
@@ -922,7 +954,7 @@ export function RoomView({
             <p className="personal-hint">
               {t(
                 "جلسة واحدة مفعّلة في كل حساب؛ الوقت المحتسب يظهر في إحصائياتك مع حالة الغرفة.",
-                "Uses your single global focus session. Only your studying status is shared here — never your task titles or notes.",
+                "Room members can see your focus status. Task titles and notes stay private.",
               )}
             </p>
           </div>
@@ -969,12 +1001,33 @@ export function RoomView({
             </div>
           ) : (
             <div className="room-focus-idle">
+              {!!tasks.length && (
+                <select
+                  aria-label={t("مهمة خاصة", "Private task")}
+                  value={taskId}
+                  onChange={(e) => selectTask(e.target.value)}
+                  disabled={focusBusy}
+                >
+                  <option value="">{t("اختر مهمة", "Choose a task")}</option>
+                  {tasks.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.title}
+                    </option>
+                  ))}
+                </select>
+              )}
               <select
                 aria-label={t("مدة التركيز في الغرفة", "Room focus preset")}
                 value={preset}
                 disabled={focusBusy}
                 onChange={(e) => setPreset(e.target.value as FocusPreset)}
               >
+                {preset !== "free" &&
+                  !PRESETS.some((n) => String(n) === preset) && (
+                    <option value={preset}>
+                      {preset} {t("دقيقة", "min")}
+                    </option>
+                  )}
                 {PRESETS.map((minutes) => (
                   <option key={minutes} value={String(minutes)}>
                     {minutes} {t("دقيقة", "min")}
@@ -1051,7 +1104,8 @@ export function RoomView({
               const canModerateTarget =
                 m.userId !== currentUserId &&
                 m.role !== "owner" &&
-                (isOwner || (snapshot.myRole === "admin" && m.role === "member"));
+                (isOwner ||
+                  (snapshot.myRole === "admin" && m.role === "member"));
               return (
                 <article
                   key={m.userId}
@@ -1093,11 +1147,12 @@ export function RoomView({
                     <span className={`study-state-pill state-${m.focusState}`}>
                       {statusLabel(m.focusState)}
                     </span>
-                    {typeof m.todaySeconds === "number" && m.todaySeconds > 0 && (
-                      <span className="badge" dir="ltr">
-                        {formatFocusMinutes(m.todaySeconds, lang)}
-                      </span>
-                    )}
+                    {typeof m.todaySeconds === "number" &&
+                      m.todaySeconds > 0 && (
+                        <span className="badge" dir="ltr">
+                          {formatFocusMinutes(m.todaySeconds, lang)}
+                        </span>
+                      )}
 
                     {canModerateTarget && (
                       <div className="room-mod-actions">
@@ -1131,7 +1186,10 @@ export function RoomView({
                             className="quiet"
                             disabled={manageBusy}
                             onClick={() =>
-                              void handleMemberAction("transfer_owner", m.userId)
+                              void handleMemberAction(
+                                "transfer_owner",
+                                m.userId,
+                              )
                             }
                           >
                             {t("نقل الملكية", "Make owner")}
@@ -1142,17 +1200,25 @@ export function RoomView({
                           className="quiet"
                           disabled={manageBusy}
                           onClick={() =>
-                            void handleMuteMember(m.userId, m.mutedUntil ? 0 : 15)
+                            void handleMuteMember(
+                              m.userId,
+                              m.mutedUntil ? 0 : 15,
+                            )
                           }
                         >
                           <VolumeX size={13} />
-                          {m.mutedUntil ? t("رفع الكتم", "Unmute") : t("كتم 15د", "Mute 15m")}
+                          {m.mutedUntil
+                            ? t("رفع الكتم", "Unmute")
+                            : t("كتم 15د", "Mute 15m")}
                         </button>
                         <button
                           type="button"
                           className="quiet"
                           disabled={manageBusy}
-                          aria-label={t(`إزالة ${m.displayName}`, `Remove ${m.displayName}`)}
+                          aria-label={t(
+                            `إزالة ${m.displayName}`,
+                            `Remove ${m.displayName}`,
+                          )}
                           onClick={() =>
                             void handleMemberAction("remove", m.userId)
                           }
@@ -1163,7 +1229,10 @@ export function RoomView({
                           type="button"
                           className="quiet"
                           disabled={manageBusy}
-                          aria-label={t(`حظر ${m.displayName}`, `Ban ${m.displayName}`)}
+                          aria-label={t(
+                            `حظر ${m.displayName}`,
+                            `Ban ${m.displayName}`,
+                          )}
                           onClick={() =>
                             void handleMemberAction("ban", m.userId)
                           }
@@ -1245,16 +1314,20 @@ export function RoomView({
                             <Trash2 size={13} />
                           </button>
                         )}
-                      {msg.kind !== "system" && msg.senderId !== currentUserId && (
-                        <button
-                          type="button"
-                          className="quiet icon-btn"
-                          aria-label={t("الإبلاغ عن الرسالة", "Report message")}
-                          onClick={() => setReportTargetMsg(msg)}
-                        >
-                          <Flag size={13} />
-                        </button>
-                      )}
+                      {msg.kind !== "system" &&
+                        msg.senderId !== currentUserId && (
+                          <button
+                            type="button"
+                            className="quiet icon-btn"
+                            aria-label={t(
+                              "الإبلاغ عن الرسالة",
+                              "Report message",
+                            )}
+                            onClick={() => setReportTargetMsg(msg)}
+                          >
+                            <Flag size={13} />
+                          </button>
+                        )}
                     </div>
                   </div>
                   <p dir="auto">{msg.body}</p>
@@ -1312,7 +1385,10 @@ export function RoomView({
               onChange={(e) => setDraftMsg(e.target.value)}
               maxLength={1000}
               aria-label={t("اكتب رسالة", "Message to room")}
-              placeholder={t("اكتب رسالة لأعضاء الغرفة...", "Send a message to the room...")}
+              placeholder={t(
+                "اكتب رسالة لأعضاء الغرفة...",
+                "Send a message to the room...",
+              )}
             />
             <button type="submit" className="primary" disabled={chatBusy}>
               <Send size={15} />
@@ -1335,7 +1411,11 @@ export function RoomView({
             {t("الترتيب وقاعة التقدير", "Standings & Hall of Fame")}
           </h2>
           <div className="standings-controls">
-            <div className="segmented" role="tablist" aria-label={t("نطاق الترتيب", "Standings period")}>
+            <div
+              className="segmented"
+              role="tablist"
+              aria-label={t("نطاق الترتيب", "Standings period")}
+            >
               <button
                 type="button"
                 role="tab"
@@ -1391,7 +1471,7 @@ export function RoomView({
         <p className="personal-hint">
           {t(
             `المنطقة الزمنية للغرفة: ${snapshot.room.timezone}. يحتفي الترتيب بالالتزام والجهد وليس بالمقارنة؛ خذ استراحة عندما تحتاج.`,
-            `Room time zone: ${snapshot.room.timezone}. Standings celebrate consistent effort, not ability — remember to take breaks.`,
+            `Days reset at midnight in ${snapshot.room.timezone}. Take breaks when you need them.`,
           )}
         </p>
 
@@ -1452,29 +1532,34 @@ export function RoomView({
                 <div className="hof-head">
                   <strong dir="ltr">{res.weekStart}</strong>
                   <span className="badge" dir="ltr">
-                    {formatFocusMinutes(res.totalSeconds, lang)} · {res.activeCount}{" "}
-                    {t("نشط", "active")}
+                    {formatFocusMinutes(res.totalSeconds, lang)} ·{" "}
+                    {res.activeCount} {t("نشط", "active")}
                   </span>
                 </div>
                 {res.entries.length === 0 ? (
                   <p className="personal-hint">
-                    {t("أسبوع هادئ بلا دقائق مسجلة.", "Quiet week with no logged minutes.")}
+                    {t(
+                      "أسبوع هادئ بلا دقائق مسجلة.",
+                      "Quiet week with no logged minutes.",
+                    )}
                   </p>
                 ) : (
                   <ol className="leaderboard-list compact">
-                    {res.entries.filter((e) => e.rank <= 3).map((e) => (
-                      <li key={e.memberKey} className="leaderboard-row">
-                        <span className="leaderboard-rank" dir="ltr">
-                          #{e.rank}
-                        </span>
-                        <span className="leaderboard-name" dir="auto">
-                          <bdi>{e.displayName}</bdi>
-                        </span>
-                        <span className="leaderboard-time" dir="ltr">
-                          {formatFocusMinutes(e.focusSeconds, lang)}
-                        </span>
-                      </li>
-                    ))}
+                    {res.entries
+                      .filter((e) => e.rank <= 3)
+                      .map((e) => (
+                        <li key={e.memberKey} className="leaderboard-row">
+                          <span className="leaderboard-rank" dir="ltr">
+                            #{e.rank}
+                          </span>
+                          <span className="leaderboard-name" dir="auto">
+                            <bdi>{e.displayName}</bdi>
+                          </span>
+                          <span className="leaderboard-time" dir="ltr">
+                            {formatFocusMinutes(e.focusSeconds, lang)}
+                          </span>
+                        </li>
+                      ))}
                   </ol>
                 )}
               </article>

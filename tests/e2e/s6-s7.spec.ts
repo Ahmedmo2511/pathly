@@ -8,6 +8,10 @@ async function signUp(page: Page, displayName: string) {
   await page.getByLabel("Display name").fill(displayName);
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  if (await page.locator('input[name="confirm"]').count()) {
+    await page.getByLabel("Confirm password").fill(password);
+    await page.locator('input[name="terms"]').check();
+  }
   await page
     .locator("form")
     .getByRole("button", { name: "Create account", exact: true })
@@ -68,7 +72,7 @@ test("Sprint S6 & S7 full journey: analytics goals, study buddies opt-in compare
   // 2. Study Buddies: Nadia creates invite -> Omar redeems -> privacy defaults OFF -> Omar opts in -> compare works -> Nadia blocks
   await page.getByRole("link", { name: "Buddies", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Study buddies" }),
+    page.getByRole("heading", { name: "Study buddies", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Generate buddy invite" }).click();
   const token = (await page.locator("code.invite-code").textContent())?.trim();
@@ -80,7 +84,9 @@ test("Sprint S6 & S7 full journey: analytics goals, study buddies opt-in compare
     await signUp(omarPage, "Omar Buddy");
     await omarPage.goto(`/buddies?invite=${encodeURIComponent(token!)}`);
     await omarPage.getByRole("button", { name: "Connect as buddy" }).click();
-    await expect(omarPage.getByText(/Connected with Nadia Learner/i)).toBeVisible();
+    await expect(
+      omarPage.getByText(/Connected with Nadia Learner/i),
+    ).toBeVisible();
 
     // Nadia reloads Buddies and compares: sharing starts private
     await page.reload();
@@ -89,9 +95,9 @@ test("Sprint S6 & S7 full journey: analytics goals, study buddies opt-in compare
     await expect(page.getByText("Private").first()).toBeVisible();
 
     // Omar opts in to share official skills
-    await omarPage
-      .getByLabel("Share my official skill progress")
-      .check();
+    const sharing = omarPage.getByLabel("Share my official skill progress");
+    await sharing.click();
+    await expect(sharing).toBeChecked();
 
     // Nadia refreshes comparison -> sees Omar's official required count
     await page.getByRole("button", { name: "Compare progress" }).click();
@@ -106,7 +112,9 @@ test("Sprint S6 & S7 full journey: analytics goals, study buddies opt-in compare
 
   // 3. Profile bio & JSON data export
   await page.getByRole("link", { name: "Profile", exact: true }).click();
-  await page.getByLabel("Short bio (optional)").fill("Data Engineering track learner");
+  await page
+    .getByLabel("Short bio (optional)")
+    .fill("Data Engineering track learner");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Changes saved.")).toBeVisible();
 
