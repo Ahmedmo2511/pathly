@@ -1,5 +1,6 @@
 "use client";
 
+import { Directory } from "./directory";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -106,15 +107,15 @@ export function RoomsHome({
         </h1>
         <p className="intro">
           {t(
-            "غرف الدراسة متاحة بدعوة فقط للمتعلّمين المسجّلين (حتى 50 عضواً). يمكنك متابعة استكشاف المسارات واستخدام المؤقّت المحلي كزائر في أي وقت.",
-            "Study rooms are invite-only spaces (up to 50 members) for signed-in learners. Guest roadmap browsing and the local Pomodoro timer stay available without an account.",
+            "سجّل الدخول لتصفّح الغرف وطلب الانضمام أو استخدام دعوة. يمكنك متابعة استكشاف المسارات واستخدام المؤقّت المحلي كزائر في أي وقت.",
+            "Sign in to discover rooms, request access or use an invitation. Guest roadmap browsing and the local Pomodoro timer stay available without an account.",
           )}
         </p>
         <div className="detail-actions">
-          <Link className="primary" href="/sign-in">
+          <Link className="primary" href="/sign-in?next=/rooms">
             {t("تسجيل الدخول", "Sign in")}
           </Link>
-          <Link className="secondary" href="/sign-in?mode=signup">
+          <Link className="secondary" href="/sign-in?mode=signup&next=/rooms">
             {t("إنشاء حساب", "Create account")}
           </Link>
           <Link className="quiet" href="/roadmap">
@@ -244,13 +245,13 @@ export function RoomsHome({
         <div>
           <div className="eyeline">
             <Users size={16} />
-            {t("مساحات دراسة بدعوة خاصة", "Invite-only study groups")}
+            {t("مجتمع الدراسة", "Study community")}
           </div>
           <h1>{t("غرف الدراسة", "Study rooms")}</h1>
           <p className="intro">
             {t(
-              "ادرس في جلسات تركيز مشتركة مع مجموعتك وتابع حالة التركيز والمحادثة الخاصة بالغرفة.",
-              "Join peers for synchronized focus sessions, clear presence status, and persistent room chat.",
+              "اختر غرفة واطلب الانضمام، أو استخدم دعوة مباشرة، أو أنشئ غرفتك.",
+              "Request to join a room, use an invitation or create your own.",
             )}
           </p>
         </div>
@@ -322,7 +323,13 @@ export function RoomsHome({
 
       {panel === "create" && (
         <form className="panel room-form-panel" onSubmit={handleCreateRoom}>
-          <h2>{t("إنشاء غرفة دراسة جديدة", "Create a private study room")}</h2>
+          <p>
+            {t(
+              "يظهر اسم الغرفة وعدد الأعضاء للمسجّلين. المحادثات للأعضاء فقط.",
+              "Signed-in learners can see the room name and member count. Chat is private to members.",
+            )}
+          </p>
+          <h2>{t("إنشاء غرفة دراسة جديدة", "Create a study room")}</h2>
           <div className="studio-fields">
             <label>
               <span>{t("اسم الغرفة", "Room name")}</span>
@@ -495,132 +502,107 @@ export function RoomsHome({
         </section>
       )}
 
-      <section className="rooms-list-section">
-        <div className="panel-title">
-          <h2>{t("غرفي", "My rooms")}</h2>
-          <span className="count">{rooms.length}</span>
-        </div>
-
-        {rooms.length === 0 ? (
-          <div className="panel empty-card">
-            <p>
-              {t(
-                "لست عضواً في أي غرفة دراسة بعد. أنشئ غرفة جديدة لدعوة زملائك أو انضم برمز دعوة.",
-                "You are not in any study rooms yet. Create a room for your study group or join one using an invite.",
-              )}
-            </p>
-            <div className="detail-actions">
-              <button
-                type="button"
-                className="primary"
-                onClick={() => setPanel("create")}
-              >
-                <Plus size={16} />
-                {t("إنشاء غرفة", "Create room")}
-              </button>
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => setPanel("join")}
-              >
-                <KeyRound size={16} />
-                {t("الانضمام بدعوة", "Join with invite")}
-              </button>
-            </div>
+      {!rooms.length && <Directory lang={lang} />}
+      {rooms.length > 0 && (
+        <section className="rooms-list-section">
+          <div className="panel-title">
+            <h2>{t("غرفي", "My rooms")}</h2>
+            <span className="count">{rooms.length}</span>
           </div>
-        ) : (
-          <>
-            <div className="planner-tools">
-              <input
-                className="field"
-                type="search"
-                value={search}
-                aria-label={t("بحث في الغرف", "Search rooms")}
-                placeholder={t(
-                  "ابحث باسم الغرفة أو الوصف",
-                  "Search by room name or description",
-                )}
-                onChange={(e) => find(e.target.value)}
-              />
-              <button
-                className={onlyActive ? "primary" : "secondary"}
-                aria-pressed={onlyActive}
-                onClick={() => filterActive(!onlyActive)}
-              >
-                {t("نشطة الآن", "Focusing now")}
-              </button>
-            </div>
-            <div className="rooms-grid">
-              {rooms
-                .filter(
-                  (r) =>
-                    (!onlyActive || r.studyingCount > 0) &&
-                    (r.name + " " + r.description)
-                      .toLowerCase()
-                      .includes(search.toLowerCase()),
-                )
-                .map((room) => (
-                  <article
-                    key={room.id}
-                    className={`panel room-card accent-${room.accentColor}`}
-                  >
-                    <div className="room-art" aria-hidden="true" />
-                    <div className="room-card-head">
-                      <span
-                        className={`room-monogram accent-${room.accentColor}`}
-                      >
-                        {formatInitials(room.name)}
+
+          <div className="planner-tools">
+            <input
+              className="field"
+              type="search"
+              value={search}
+              aria-label={t("بحث في الغرف", "Search rooms")}
+              placeholder={t(
+                "ابحث باسم الغرفة أو الوصف",
+                "Search by room name or description",
+              )}
+              onChange={(e) => find(e.target.value)}
+            />
+            <button
+              className={onlyActive ? "primary" : "secondary"}
+              aria-pressed={onlyActive}
+              onClick={() => filterActive(!onlyActive)}
+            >
+              {t("نشطة الآن", "Focusing now")}
+            </button>
+          </div>
+          <div className="rooms-grid">
+            {rooms
+              .filter(
+                (r) =>
+                  (!onlyActive || r.studyingCount > 0) &&
+                  (r.name + " " + r.description)
+                    .toLowerCase()
+                    .includes(search.toLowerCase()),
+              )
+              .map((room) => (
+                <article
+                  key={room.id}
+                  className={`panel room-card accent-${room.accentColor}`}
+                >
+                  <div className="room-art" aria-hidden="true" />
+                  <div className="room-card-head">
+                    <span
+                      className={`room-monogram accent-${room.accentColor}`}
+                    >
+                      {formatInitials(room.name)}
+                    </span>
+                    <div className="room-card-meta">
+                      <h3 dir="auto">{room.name}</h3>
+                      <span className="badge">
+                        <Lock size={12} />
+                        {room.myRole}
                       </span>
-                      <div className="room-card-meta">
-                        <h3 dir="auto">{room.name}</h3>
-                        <span className="badge">
-                          <Lock size={12} />
-                          {room.myRole}
+                    </div>
+                  </div>
+
+                  {room.description && (
+                    <p className="room-card-desc" dir="auto">
+                      {room.description}
+                    </p>
+                  )}
+
+                  <div className="room-card-stats">
+                    <span>
+                      {room.memberCount} / {room.capacity}{" "}
+                      {t("أعضاء", "members")}
+                    </span>
+                    <span className="studying-pill">
+                      {room.studyingCount} {t("يدرسون الآن", "studying")}
+                    </span>
+                  </div>
+
+                  <div className="room-card-footer">
+                    <div className="room-avatar-stack">
+                      {room.memberPreviews.map((m) => (
+                        <span
+                          key={m.userId}
+                          className="room-mini-avatar"
+                          title={m.displayName}
+                        >
+                          {formatInitials(m.displayName)}
                         </span>
-                      </div>
+                      ))}
                     </div>
-
-                    {room.description && (
-                      <p className="room-card-desc" dir="auto">
-                        {room.description}
-                      </p>
-                    )}
-
-                    <div className="room-card-stats">
-                      <span>
-                        {room.memberCount} / {room.capacity}{" "}
-                        {t("أعضاء", "members")}
-                      </span>
-                      <span className="studying-pill">
-                        {room.studyingCount} {t("يدرسون الآن", "studying")}
-                      </span>
-                    </div>
-
-                    <div className="room-card-footer">
-                      <div className="room-avatar-stack">
-                        {room.memberPreviews.map((m) => (
-                          <span
-                            key={m.userId}
-                            className="room-mini-avatar"
-                            title={m.displayName}
-                          >
-                            {formatInitials(m.displayName)}
-                          </span>
-                        ))}
-                      </div>
-                      <Link className="primary" href={`/rooms/${room.id}`}>
-                        {t("دخول الغرفة", "Open room")}
-                      </Link>
-                    </div>
-                  </article>
-                ))}
-              <p className="empty no-matches">
-                {t("لا توجد غرف مطابقة.", "No rooms match these filters.")}
-              </p>
-            </div>
-          </>
-        )}
-      </section>
+                    <Link className="primary" href={`/rooms/${room.id}`}>
+                      {t("دخول الغرفة", "Open room")}
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            <p className="empty no-matches">
+              {t("لا توجد غرف مطابقة.", "No rooms match these filters.")}
+            </p>
+          </div>
+        </section>
+      )}
+      {rooms.length > 0 && (
+        <Directory lang={lang} joined={rooms.map((r) => r.id)} />
+      )}
     </div>
   );
 }

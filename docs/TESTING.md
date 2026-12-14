@@ -49,3 +49,9 @@ npm.cmd run dev -- --port 3183
 - Actual delivery of password recovery and confirmation email, the callback allowlist and same-browser code exchange still need staging checks.
 - No physical-device testing, independent mobile client run, Safari/Firefox run, full screen-reader or WCAG audit, performance benchmark, production smoke test or deployment was performed.
 - The [integration notes](API_INTEGRATION.md) list product capabilities that would require additional work.
+
+## 15 December 2026 · Room requests and compact chat
+
+The full Chromium suite passed 21 of 21 tests on the isolated local Supabase stack. A separate PGlite test covers applicant isolation, moderator privileges, duplicate requests, rejection cooldown, changed rules, approval, capacity and bans. The content check loaded 15 migrations. A manual Playwright check verified that signing up from the guest rooms page returns to the directory and the Arabic layout fits a 320 px viewport.
+
+See the [mobile directory](screens/directory.png) and [open chat](screens/room-chat.png). The previous live-room capture predates the floating chat. This update has only been applied locally. See [integration notes](API_INTEGRATION.md) for the database prerequisite.

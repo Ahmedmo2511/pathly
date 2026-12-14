@@ -12,6 +12,7 @@ import "./globals.css";
 import "./workspace.css";
 import "./product.css";
 import "./screens.css";
+import "@/modules/rooms/community.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await locale();

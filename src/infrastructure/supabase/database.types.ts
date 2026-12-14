@@ -1,4 +1,4 @@
-﻿
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -1026,6 +1026,8 @@ isOneToOne: false
 "join_room_by_invite":
 { Args: { "p_accepted_rules_version": number,"p_token_hash": string }; Returns: Json
                            },
+"room_directory": { Args: { p_room?: string }; Returns: Json },
+"room_application": { Args: { p_room: string; p_action: string; p_target?: string; p_version?: number }; Returns: string },
 "list_my_rooms":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

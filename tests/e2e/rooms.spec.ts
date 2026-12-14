@@ -72,7 +72,7 @@ test("Alice and Bob collaborate in a private room with live polling status, chat
     await expect(
       page.getByRole("button", { name: "Start focus in room" }),
     ).toBeVisible();
-    await expect(page.getByRole("tab", { name: /Chat/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Room chat" })).toBeVisible();
     const mobileOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
@@ -108,14 +108,22 @@ test("Alice and Bob collaborate in a private room with live polling status, chat
     });
 
     // Bob sends a chat message; Alice sees it via polling WITHOUT refreshing manually
+    await bobPage.getByRole("button", { name: "Room chat" }).click();
     await bobPage
       .getByLabel("Message to room")
       .fill("Just joined — starting JOIN exercises now!");
     await bobPage.getByRole("button", { name: "Send" }).click();
+    const bubble = page.getByRole("button", { name: "Room chat · 1 unread" });
+    await expect(bubble).toBeVisible({ timeout: 10000 });
+    await bubble.click();
     await expect(
       page.getByText("Just joined — starting JOIN exercises now!"),
     ).toBeVisible({ timeout: 8000 });
 
+    await page.getByRole("button", { name: "Close chat" }).click();
+    await expect(
+      page.getByRole("button", { name: "Room chat", exact: true }),
+    ).toHaveAttribute("aria-expanded", "false");
     // Alice navigates to her Roadmap and returns — same active timer persists
     await page.getByRole("link", { name: "Roadmap", exact: true }).click();
     await expect(page.getByRole("timer")).toBeVisible();
@@ -146,5 +154,64 @@ test("Alice and Bob collaborate in a private room with live polling status, chat
   } finally {
     await guestContext.close();
     await bobContext.close();
+  }
+});
+
+test("discover, request, decline, cancel and approve without an invite", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(70000);
+  const name = "Study " + randomUUID().slice(0, 8);
+  await signUp(page, "Room Host");
+  await page.goto("/rooms");
+  await page
+    .getByRole("button", { name: "Create room", exact: true })
+    .first()
+    .click();
+  await page.getByLabel("Room name").fill(name);
+  await page
+    .locator("form.room-form-panel")
+    .getByRole("button", { name: "Create room" })
+    .click();
+  await page.getByRole("link", { name: "Open room" }).first().click();
+  await page.waitForURL(/\/rooms\/[0-9a-f-]+$/);
+  const roomURL = page.url();
+  for (const accept of [false, true]) {
+    const ctx = await browser.newContext({ baseURL });
+    try {
+      const guest = await ctx.newPage();
+      await signUp(guest, accept ? "New Student" : "Other Student");
+      await guest.goto("/rooms");
+      const card = guest.locator(".discover-card").filter({ hasText: name });
+      if (accept) {
+        await card.getByRole("button", { name: "Request to join" }).click();
+        await card.getByRole("button", { name: "Cancel request" }).click();
+      }
+      await card.getByRole("button", { name: "Request to join" }).click();
+      await expect(card.getByText("Request pending")).toBeVisible();
+      await page.reload();
+      await page
+        .getByRole("button", {
+          name: accept ? "Approve" : "Decline",
+          exact: true,
+        })
+        .click();
+      await expect(page.locator(".request-line")).toHaveCount(0);
+      await guest.reload();
+      if (accept) {
+        await guest.getByRole("link", { name: "Open room" }).first().click();
+        await expect(guest).toHaveURL(roomURL);
+      } else {
+        await expect(card.getByText(/Declined/)).toBeVisible();
+        await guest.goto(roomURL);
+        await expect(
+          guest.getByRole("heading", { name: "Room unavailable" }),
+        ).toBeVisible();
+      }
+    } finally {
+      await ctx.close();
+    }
   }
 });

@@ -16,7 +16,7 @@ Guests can explore the catalog, add local tasks and time a session immediately. 
 | Planning | `(workspace)/page.tsx`, `/tasks` and `/calendar` share `src/modules/planner/planner.tsx`. This replaces the separate daily-plan and task-board views. The task row keeps less common operations in its options dialog. `src/modules/planner/board.tsx` groups open tasks by date and completed tasks by state. The browser remembers the selected view. |
 | Timer | `src/modules/focus/focus-provider.tsx` owns the active session across route changes. `focus-timer.tsx` renders hero, full and compact views. Breaks use a separate local timing path. |
 | Progress | `src/modules/analytics` supplies daily metrics, range summaries, history, charts and badges. `/achievements` reads current milestones. `/analytics` retains the daily goal and heatmap. |
-| Collaboration | `src/modules/rooms` renders searchable memberships, creation and invitations, live status, chat, standings and role controls. Existing buddy sharing, reporting and notification services remain in use. |
+| Collaboration | `src/modules/rooms` renders searchable memberships, a directory with join requests, invitations, live status, floating chat, standings and role controls. Existing buddy sharing, reporting and notification services remain in use. |
 | Learning | `/roadmap`, `/my-roadmap` and `/studio` retain published content, private customization, datasets, lessons, answer checks, editorial access and moderation. |
 | Personalization | `/settings` keeps profile, avatar, timezone, export and erasure. `/preferences` groups theme, language, timer settings and account links. |
 
@@ -33,6 +33,6 @@ These are viewport captures with disposable local accounts. The empty statistics
 | Smaller screens | [Tablet](screens/tablet.png) · [Mobile](screens/mobile.png) · [Mobile dark](screens/mobile-dark.png) |
 | Productivity | [Timer](screens/focus.png) · [List](screens/tasks.png) · [Board](screens/task-board.png) · [Board in dark mode](screens/task-board-dark.png) · [Calendar](screens/calendar.png) |
 | Progress | [Analytics](screens/analytics.png) · [Achievements](screens/achievements.png) · [Roadmap](screens/roadmap.png) |
-| Account and social | [Profile](screens/settings.png) · [Rooms](screens/rooms.png) · [Live room](screens/live-room.png) |
+| Account and social | [Profile](screens/settings.png) · [Rooms](screens/rooms.png) · [Room directory](screens/directory.png) · [Floating chat](screens/room-chat.png) |
 
 See [backend boundaries and remaining work](API_INTEGRATION.md), [design system](DESIGN_SYSTEM.md) and [verification results](TESTING.md).

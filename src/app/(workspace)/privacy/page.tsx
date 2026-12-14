@@ -43,8 +43,8 @@ export default async function PrivacyPage() {
         </h2>
         <p>
           {t(
-            "عند الانضمام إلى غرفة دراسة خاصة، يظهر فقط اسم العرض وصورتك (إن رفعتها) وحالة التركيز والوقت المحتسب داخل الغرفة. يمكنك إخفاء نفسك من لوحة الصدارة في أي وقت. بالنسبة لرفقاء الدراسة، تكون مشاركة المهارات والوقت مغلقة افتراضياً ولا تُفعّل إلا بموافقتك الصريحة.",
-            "In private study rooms, only your display name, optional avatar, live studying status, and room-credited time are shown. You can hide your rank at any time. Study buddy sharing starts OFF by default and requires explicit per-buddy opt-in.",
+            "يظهر اسم الغرفة وعدد أعضائها للمسجّلين. يرى مشرفو الغرفة اسمك عند طلب الانضمام. داخل الغرفة، يظهر فقط اسم العرض وصورتك (إن رفعتها) وحالة التركيز والوقت المحتسب داخل الغرفة. يمكنك إخفاء نفسك من لوحة الصدارة في أي وقت. بالنسبة لرفقاء الدراسة، تكون مشاركة المهارات والوقت مغلقة افتراضياً ولا تُفعّل إلا بموافقتك الصريحة.",
+            "Signed-in learners can see room names and counts. Room moderators see the display names of applicants. Inside the room, only your display name, optional avatar, live studying status, and room-credited time are shown. You can hide your rank at any time. Study buddy sharing starts OFF by default and requires explicit per-buddy opt-in.",
           )}
         </p>
       </section>

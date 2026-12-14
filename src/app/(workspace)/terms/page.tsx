@@ -42,8 +42,8 @@ export default async function TermsPage() {
         </h2>
         <p>
           {t(
-            "غرف الدراسة مجتمعات خاصة بدعوة (بحد أقصى 50 عضواً). يجب الالتزام بقواعد الغرفة، ويملك المشرفون صلاحية حذف الرسائل أو كتم أو إزالة أو حظر الأعضاء المخالفين. يمكنك الإبلاغ عن أي رسالة مسيئة داخل الغرفة أو الإبلاغ عن أي رابط فيديو معطّل مباشرة من صفحة الدرس.",
-            "Study rooms are private invite-only groups (up to 50 members). Members must follow room rules; moderators may remove messages, mute, remove, or ban accounts. Use the in-room Report control for abusive messages or the Report issue button on any lesson for broken videos.",
+            "الانضمام للغرف بموافقة الإدارة أو بدعوة (بحد أقصى 50 عضواً). يجب الالتزام بقواعد الغرفة، ويملك المشرفون صلاحية حذف الرسائل أو كتم أو إزالة أو حظر الأعضاء المخالفين. يمكنك الإبلاغ عن أي رسالة مسيئة داخل الغرفة أو الإبلاغ عن أي رابط فيديو معطّل مباشرة من صفحة الدرس.",
+            "Study rooms accept approved requests and direct invitations (up to 50 members). Members must follow room rules; moderators may remove messages, mute, remove, or ban accounts. Use the in-room Report control for abusive messages or the Report issue button on any lesson for broken videos.",
           )}
         </p>
       </section>

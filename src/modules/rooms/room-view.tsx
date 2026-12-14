@@ -1,5 +1,7 @@
 "use client";
 
+import { Directory } from "./directory";
+import { FloatingChat } from "./floating-chat";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -14,7 +16,6 @@ import {
   KeyRound,
   Lock,
   LogOut,
-  MessageSquare,
   Pause,
   Play,
   RefreshCw,
@@ -93,7 +94,7 @@ export function RoomView({
   const [hasOlder, setHasOlder] = useState(initialSnapshot.hasOlderMessages);
   const [accessLost, setAccessLost] = useState(false);
   const [connState, setConnState] = useState<"live" | "reconnecting">("live");
-  const [mobileTab, setMobileTab] = useState<"members" | "chat" | "standings">(
+  const [mobileTab, setMobileTab] = useState<"members" | "standings">(
     "members",
   );
   const [showRules, setShowRules] = useState(false);
@@ -706,6 +707,7 @@ export function RoomView({
         </div>
       </header>
 
+      {isModerator && <Directory lang={lang} room={roomId} />}
       {snapshot.needsRulesAcceptance && (
         <section className="panel notice-panel" role="alert">
           <div className="panel-title">
@@ -1050,7 +1052,6 @@ export function RoomView({
         {focusNote && <p role="alert">{focusNote}</p>}
       </section>
 
-      {/* Mobile switcher for Members vs Chat */}
       <div
         className="room-mobile-tabs"
         role="tablist"
@@ -1066,16 +1067,7 @@ export function RoomView({
           <Users size={15} />
           {t("الأعضاء", "Members")} ({snapshot.members.length})
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === "chat"}
-          className={mobileTab === "chat" ? "primary" : "secondary"}
-          onClick={() => setMobileTab("chat")}
-        >
-          <MessageSquare size={15} />
-          {t("الدردشة", "Chat")}
-        </button>
+
         <button
           type="button"
           role="tab"
@@ -1248,13 +1240,14 @@ export function RoomView({
           </div>
         </section>
 
-        <section
-          className={`panel room-chat-panel ${
-            mobileTab === "chat" ? "mobile-show" : "mobile-hide"
-          }`}
+        <FloatingChat
+          key={roomId}
+          room={roomId}
+          user={currentUserId}
+          messages={messages}
+          lang={lang}
         >
           <div className="panel-title">
-            <h2>{t("دردشة الغرفة", "Room chat")}</h2>
             {hasOlder && (
               <button
                 type="button"
@@ -1279,6 +1272,7 @@ export function RoomView({
               messages.map((msg) => (
                 <article
                   key={msg.id}
+                  data-own={msg.senderId === currentUserId}
                   className={
                     msg.kind === "system"
                       ? "room-chat-msg system-msg"
@@ -1396,7 +1390,7 @@ export function RoomView({
             </button>
           </form>
           {chatErr && <p role="alert">{chatErr}</p>}
-        </section>
+        </FloatingChat>
       </div>
 
       {/* Standings & Hall of Fame */}

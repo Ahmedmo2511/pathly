@@ -48,8 +48,8 @@ export default async function RoomDetailPage({
         <h1>{t("الغرفة غير متاحة", "Room unavailable")}</h1>
         <p className="intro">
           {t(
-            "الغرفة خاصة بدعوة أو انتهت عضويتك بها.",
-            "This study room is private or you are not an active member.",
+            "اطلب الانضمام من قائمة الغرف أو استخدم دعوة سارية.",
+            "Request access from the room directory or use a valid invite.",
           )}
         </p>
         <Link className="secondary" href="/rooms">
