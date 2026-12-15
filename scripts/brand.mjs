@@ -53,6 +53,28 @@ mkdirSync("public/brand", { recursive: true });
 for (const [name, content] of Object.entries(assets))
   writeFileSync("public/brand/" + name + ".svg", content + "\n");
 writeFileSync("src/app/icon.svg", assets.favicon + "\n");
+// An ICO directory points to one PNG per browser display density.
+const sizes = [16, 32, 48];
+const directory = Buffer.alloc(6 + 16 * sizes.length);
+directory.writeUInt16LE(1, 2);
+directory.writeUInt16LE(sizes.length, 4);
+const frames = [];
+let offset = directory.length;
+for (const [index, size] of sizes.entries()) {
+  const png = await sharp(Buffer.from(assets.favicon), { density: 288 })
+    .resize(size, size)
+    .png()
+    .toBuffer();
+  const entry = 6 + index * 16;
+  directory[entry] = directory[entry + 1] = size;
+  directory.writeUInt16LE(1, entry + 4);
+  directory.writeUInt16LE(32, entry + 6);
+  directory.writeUInt32LE(png.length, entry + 8);
+  directory.writeUInt32LE(offset, entry + 12);
+  frames.push(png);
+  offset += png.length;
+}
+writeFileSync("src/app/favicon.ico", Buffer.concat([directory, ...frames]));
 await sharp(Buffer.from(assets["social-preview"]))
   .png()
   .toFile("public/brand/social-preview.png");

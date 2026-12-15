@@ -28,7 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
           ? "https://" + process.env.VERCEL_URL
           : "http://127.0.0.1:3000"),
     ),
-    icons: { apple: "/brand/app-icon.png" },
+    icons: {
+      icon: [{ url: "/icon.svg", type: "image/svg+xml", sizes: "any" }],
+      apple: "/brand/app-icon.png",
+    },
     openGraph: { images: ["/brand/social-preview.png"] },
     description: words(
       lang,
